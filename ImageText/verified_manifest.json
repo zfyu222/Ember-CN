@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "steam_build_id": "2430629",
+  "translation_sha256": "35996bf8f425eaebddd32218975c4b7ed02e6b78cd1d8423461a6bdd951db2a7",
+  "validated_translation_records": 14,
+  "approved_texture_files": 5,
+  "modified_regions": 13,
+  "visual_review": "local_static_pass",
+  "source_labels_preserved": [
+    "x2",
+    "10",
+    "BINK VIDEO"
+  ],
+  "archived_result_sha256": "d7bb65d7b5d20d0018ba97f7e03a10377b2bcd7754f380306561d415b7c1d7b5",
+  "textures": {
+    "061f3810049fbbb9b10cc160daf846ab291654f24221d3324591c2809724c522": {
+      "targets": [
+        {
+          "archive": "media/ui.zip",
+          "member": "main_menu_bg.png",
+          "source_sha256": "32469f36c8c233aa8619835dd882c7094a6de822334d5c0d2dc1dbf7d5ad800f"
+        }
+      ],
+      "regions": 1,
+      "approved_png_sha256": "4b1c8312d69621be2f63cff42eb0c1904e434129725f6fccbf96fefb31f9e50b"
+    },
+    "423398f8835ceac2e88fcc5cbde8f85d20154e4c5513b7ea0c3ae586dbcdcdb9": {
+      "targets": [
+        {
+          "archive": "media/ui.zip",
+          "member": "loading_image.tga",
+          "source_sha256": "de671afc52d7886fb48bc7e4ce1a49edd0857691e135312df0c907bfcc3792db"
+        }
+      ],
+      "regions": 1,
+      "approved_png_sha256": "ccecd37e3a4fb2d6e451d83c86d990de4441f19e51cbfc04980a25ad10d3f69d"
+    },
+    "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2": {
+      "targets": [
+        {
+          "archive": "media/textures/chunks.zip",
+          "member": "d_cityoflight_house_atlasb.dds",
+          "source_sha256": "4929b03ca92d8419124a7c1b017928e402541a30b2572bdc5b9d2c329943d84a"
+        }
+      ],
+      "regions": 8,
+      "approved_png_sha256": "ba9e849871eabcf503d563b84220aa7355237fd01b222f6ede4989f8a0b1e449"
+    },
+    "8ea3fb374bd238a88d0dbd59efe9e7259ece8ce4cc0da97d760da21f7352f505": {
+      "targets": [
+        {
+          "archive": "media/ui.zip",
+          "member": "map_angled.tga",
+          "source_sha256": "bd488b8e3ce45a2e343266ef19702d862e84e8f3ae0459c40c3931bd65f4a45d"
+        }
+      ],
+      "regions": 1,
+      "approved_png_sha256": "b1432e55642445ae388de63b9f46ebb8483b51071473512a1b72f5268c482b35"
+    },
+    "c31d1c75f07345b186ae46ed0a704260e6b60d8cd56a543f90793cf7f82786aa": {
+      "targets": [
+        {
+          "archive": "media/ui.zip",
+          "member": "EmberSplash.tga",
+          "source_sha256": "2756c04af09f385b8b75462e8d02e374c93f89b75cd474586a8158a011b8170f"
+        }
+      ],
+      "regions": 2,
+      "approved_png_sha256": "8d9c200d5e2eeee415e5a99c1792e5fc9c05c08d227a0e3fd6d7663365b9d740"
+    }
+  }
+}

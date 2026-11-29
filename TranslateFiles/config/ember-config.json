@@ -1,0 +1,11 @@
+{
+  "workflow": "custom",
+  "backend": "api",
+  "escalation_backend": "api",
+  "source_language": "英语",
+  "target_language": "简体中文",
+  "style": "奇幻小队角色扮演游戏。界面和任务目标简明，战斗和物品术语准确，人物对白按身份保留性格和口吻，书籍保持叙事文气。尖括号里的可见选项和舞台动作需翻译，保留尖括号在对应位置。书籍按既有页分译，保留段落分隔。",
+  "placeholder_family_overrides": {
+    "angle_tag": null
+  }
+}

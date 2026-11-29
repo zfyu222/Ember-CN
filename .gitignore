@@ -1,0 +1,43 @@
+# 游戏目录（目录联接/junction，指向外部游戏安装目录，不纳入版本控制）
+/Game/
+
+# 备份与中间产物
+*.bak
+*.bak0000
+*.tmp
+/ImageText/work/images/
+/ImageText/work/cache/
+/ImageText/work/tiered/qwen/
+
+# Python
+__pycache__/
+*.pyc
+
+# 系统/编辑器
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# 本机工作数据
+/Analysis/
+/ImageText/export/
+/ImageText/work/
+/ImageText/calibration.png
+/TranslateFiles/state/
+/TranslateFiles/logs/
+/TranslateFiles/cache/
+/TranslateFiles/backups/
+/TranslateFiles/image-text/TranslateFiles/backups/
+/LocalPatch/
+/LocalBackup/
+
+/Dispatch/Artwork/steam-reference.jpg
+/Dispatch/Artwork/title.png
+/Dispatch/Preparation/Delta/
+/Dispatch/Preparation/Files/
+/Dispatch/*.zip
+/ember_text.csv
+/ember_text.context.json
+/ember_images_text.csv

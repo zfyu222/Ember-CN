@@ -1,0 +1,548 @@
+{
+  "schema": 2,
+  "csv_sha256": "f62895355ab980916fafeab370a61c08be6376d89fe5ab3a17a93eb3275d073c",
+  "records": 14,
+  "regions": [
+    {
+      "csv_row": 1,
+      "image_id": "3923f3de705bdb394c6e6437f2aa248aba314eef6d64c8f6e0579c443280378c",
+      "region_id": "confirmed-3923f3de705bdb39-0",
+      "box": [
+        44.8,
+        23.296,
+        73.728,
+        48.896
+      ],
+      "sources": [
+        {
+          "path": "media/skillicons.zip/double_strike.tga",
+          "file_sha256": "ccae72afad57ff24edbfa0982057abdf99bcb406efaa8cfd94fe45681bbc82c3",
+          "image_id": "3923f3de705bdb394c6e6437f2aa248aba314eef6d64c8f6e0579c443280378c",
+          "width": 128,
+          "height": 128,
+          "provenance": {
+            "archive": "media/skillicons.zip",
+            "member": "double_strike.tga",
+            "texture": "media/skillicons.zip/double_strike.tga"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "技能徽标上方显示倍率 x2，属于数值图标记号。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\13a2211dfc94976a5714706bbf85a73230eb8bb398a6354e04bac4a27871d2c9\\2.png",
+        "package_hash": "2782ae407bdf7fdfec39c82b93a76a03c7a0452e12ac833e77b2882172645dc7"
+      }
+    },
+    {
+      "csv_row": 2,
+      "image_id": "6899f23a2d4879a431a98a85ad71d67580565abde39eca4ed2ad18043c52730b",
+      "region_id": "confirmed-6899f23a2d4879a4-0",
+      "box": [
+        85.632,
+        88.704,
+        103.04,
+        108.416
+      ],
+      "sources": [
+        {
+          "path": "media/skillicons.zip/silencing_shot.tga",
+          "file_sha256": "eedd0466d5982a9a84334b3c323d076549a6050781313a22dd107689009f7d08",
+          "image_id": "6899f23a2d4879a431a98a85ad71d67580565abde39eca4ed2ad18043c52730b",
+          "width": 128,
+          "height": 128,
+          "provenance": {
+            "archive": "media/skillicons.zip",
+            "member": "silencing_shot.tga",
+            "texture": "media/skillicons.zip/silencing_shot.tga"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "紫色技能徽标右下角清楚显示数字 10。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\13a2211dfc94976a5714706bbf85a73230eb8bb398a6354e04bac4a27871d2c9\\5.png",
+        "package_hash": "2782ae407bdf7fdfec39c82b93a76a03c7a0452e12ac833e77b2882172645dc7"
+      }
+    },
+    {
+      "csv_row": 3,
+      "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+      "region_id": "confirmed-7e88fa2a53363d27-0",
+      "box": [
+        1660.9997,
+        114.9993,
+        1859.0003,
+        408.0005
+      ],
+      "sources": [
+        {
+          "path": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds",
+          "file_sha256": "4929b03ca92d8419124a7c1b017928e402541a30b2572bdc5b9d2c329943d84a",
+          "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+          "width": 2048,
+          "height": 2048,
+          "provenance": {
+            "archive": "media/textures/chunks.zip",
+            "member": "d_cityoflight_house_atlasb.dds",
+            "texture": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "2048 像素原图可辨认石墙板上的八块铭文。逐块按原画位置抄录，保留神祇标题与正文的分隔。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\030a94356c9a42a90ca5bb7dbb3ac5b620178b545f51389eebffe355ca1ba44e\\50.png",
+        "package_hash": "9504eeefdf0395b881ca460554a93169fec439ce2b4583d920c42e0e444d575f"
+      }
+    },
+    {
+      "csv_row": 4,
+      "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+      "region_id": "confirmed-7e88fa2a53363d27-1",
+      "box": [
+        1631.0006,
+        504.9999,
+        1890.0009,
+        586.9998
+      ],
+      "sources": [
+        {
+          "path": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds",
+          "file_sha256": "4929b03ca92d8419124a7c1b017928e402541a30b2572bdc5b9d2c329943d84a",
+          "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+          "width": 2048,
+          "height": 2048,
+          "provenance": {
+            "archive": "media/textures/chunks.zip",
+            "member": "d_cityoflight_house_atlasb.dds",
+            "texture": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "2048 像素原图可辨认石墙板上的八块铭文。逐块按原画位置抄录，保留神祇标题与正文的分隔。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\030a94356c9a42a90ca5bb7dbb3ac5b620178b545f51389eebffe355ca1ba44e\\50.png",
+        "package_hash": "9504eeefdf0395b881ca460554a93169fec439ce2b4583d920c42e0e444d575f"
+      }
+    },
+    {
+      "csv_row": 5,
+      "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+      "region_id": "confirmed-7e88fa2a53363d27-2",
+      "box": [
+        1629.9991,
+        629.0002,
+        1890.0009,
+        732.9997
+      ],
+      "sources": [
+        {
+          "path": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds",
+          "file_sha256": "4929b03ca92d8419124a7c1b017928e402541a30b2572bdc5b9d2c329943d84a",
+          "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+          "width": 2048,
+          "height": 2048,
+          "provenance": {
+            "archive": "media/textures/chunks.zip",
+            "member": "d_cityoflight_house_atlasb.dds",
+            "texture": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "2048 像素原图可辨认石墙板上的八块铭文。逐块按原画位置抄录，保留神祇标题与正文的分隔。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\030a94356c9a42a90ca5bb7dbb3ac5b620178b545f51389eebffe355ca1ba44e\\50.png",
+        "package_hash": "9504eeefdf0395b881ca460554a93169fec439ce2b4583d920c42e0e444d575f"
+      }
+    },
+    {
+      "csv_row": 6,
+      "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+      "region_id": "confirmed-7e88fa2a53363d27-3",
+      "box": [
+        1632.9994,
+        753.9999,
+        1892.9992,
+        842.9998
+      ],
+      "sources": [
+        {
+          "path": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds",
+          "file_sha256": "4929b03ca92d8419124a7c1b017928e402541a30b2572bdc5b9d2c329943d84a",
+          "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+          "width": 2048,
+          "height": 2048,
+          "provenance": {
+            "archive": "media/textures/chunks.zip",
+            "member": "d_cityoflight_house_atlasb.dds",
+            "texture": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "2048 像素原图可辨认石墙板上的八块铭文。逐块按原画位置抄录，保留神祇标题与正文的分隔。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\030a94356c9a42a90ca5bb7dbb3ac5b620178b545f51389eebffe355ca1ba44e\\50.png",
+        "package_hash": "9504eeefdf0395b881ca460554a93169fec439ce2b4583d920c42e0e444d575f"
+      }
+    },
+    {
+      "csv_row": 7,
+      "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+      "region_id": "confirmed-7e88fa2a53363d27-4",
+      "box": [
+        1639.0001,
+        864.9994,
+        1884.0003,
+        1162.9998
+      ],
+      "sources": [
+        {
+          "path": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds",
+          "file_sha256": "4929b03ca92d8419124a7c1b017928e402541a30b2572bdc5b9d2c329943d84a",
+          "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+          "width": 2048,
+          "height": 2048,
+          "provenance": {
+            "archive": "media/textures/chunks.zip",
+            "member": "d_cityoflight_house_atlasb.dds",
+            "texture": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "2048 像素原图可辨认石墙板上的八块铭文。逐块按原画位置抄录，保留神祇标题与正文的分隔。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\030a94356c9a42a90ca5bb7dbb3ac5b620178b545f51389eebffe355ca1ba44e\\50.png",
+        "package_hash": "9504eeefdf0395b881ca460554a93169fec439ce2b4583d920c42e0e444d575f"
+      }
+    },
+    {
+      "csv_row": 8,
+      "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+      "region_id": "confirmed-7e88fa2a53363d27-5",
+      "box": [
+        14.0001,
+        738.0009,
+        283.0008,
+        857.9994
+      ],
+      "sources": [
+        {
+          "path": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds",
+          "file_sha256": "4929b03ca92d8419124a7c1b017928e402541a30b2572bdc5b9d2c329943d84a",
+          "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+          "width": 2048,
+          "height": 2048,
+          "provenance": {
+            "archive": "media/textures/chunks.zip",
+            "member": "d_cityoflight_house_atlasb.dds",
+            "texture": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "2048 像素原图可辨认石墙板上的八块铭文。逐块按原画位置抄录，保留神祇标题与正文的分隔。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\030a94356c9a42a90ca5bb7dbb3ac5b620178b545f51389eebffe355ca1ba44e\\50.png",
+        "package_hash": "9504eeefdf0395b881ca460554a93169fec439ce2b4583d920c42e0e444d575f"
+      }
+    },
+    {
+      "csv_row": 9,
+      "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+      "region_id": "confirmed-7e88fa2a53363d27-6",
+      "box": [
+        13.0007,
+        874.0004,
+        285.9991,
+        1045.0002
+      ],
+      "sources": [
+        {
+          "path": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds",
+          "file_sha256": "4929b03ca92d8419124a7c1b017928e402541a30b2572bdc5b9d2c329943d84a",
+          "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+          "width": 2048,
+          "height": 2048,
+          "provenance": {
+            "archive": "media/textures/chunks.zip",
+            "member": "d_cityoflight_house_atlasb.dds",
+            "texture": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "2048 像素原图可辨认石墙板上的八块铭文。逐块按原画位置抄录，保留神祇标题与正文的分隔。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\030a94356c9a42a90ca5bb7dbb3ac5b620178b545f51389eebffe355ca1ba44e\\50.png",
+        "package_hash": "9504eeefdf0395b881ca460554a93169fec439ce2b4583d920c42e0e444d575f"
+      }
+    },
+    {
+      "csv_row": 10,
+      "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+      "region_id": "confirmed-7e88fa2a53363d27-7",
+      "box": [
+        13.0007,
+        1059.0003,
+        285.9991,
+        1194.9998
+      ],
+      "sources": [
+        {
+          "path": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds",
+          "file_sha256": "4929b03ca92d8419124a7c1b017928e402541a30b2572bdc5b9d2c329943d84a",
+          "image_id": "7e88fa2a53363d27304ee6f2e7ac4e160d92c212ca2c4cbbf001134526d2b2f2",
+          "width": 2048,
+          "height": 2048,
+          "provenance": {
+            "archive": "media/textures/chunks.zip",
+            "member": "d_cityoflight_house_atlasb.dds",
+            "texture": "media/textures/chunks.zip/d_cityoflight_house_atlasb.dds"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "2048 像素原图可辨认石墙板上的八块铭文。逐块按原画位置抄录，保留神祇标题与正文的分隔。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\030a94356c9a42a90ca5bb7dbb3ac5b620178b545f51389eebffe355ca1ba44e\\50.png",
+        "package_hash": "9504eeefdf0395b881ca460554a93169fec439ce2b4583d920c42e0e444d575f"
+      }
+    },
+    {
+      "csv_row": 11,
+      "image_id": "4ddfa918cc4cca75818cc76b442138c71360147c97126aab452710a90af2281e",
+      "region_id": "confirmed-4ddfa918cc4cca75-0",
+      "box": [
+        9.6,
+        4.6,
+        190.6,
+        194.6
+      ],
+      "sources": [
+        {
+          "path": "media/ui.zip/Bink_logo.png",
+          "file_sha256": "db086749490f24bf3c736d75b4fb75a7c7bf5d7209b8f7b9394d6c59063c86c8",
+          "image_id": "4ddfa918cc4cca75818cc76b442138c71360147c97126aab452710a90af2281e",
+          "width": 200,
+          "height": 200,
+          "provenance": {
+            "archive": "media/ui.zip",
+            "member": "Bink_logo.png",
+            "texture": "media/ui.zip/Bink_logo.png"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "BINK VIDEO 为原版第三方商标，上下排列。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\13a2211dfc94976a5714706bbf85a73230eb8bb398a6354e04bac4a27871d2c9\\4.png",
+        "package_hash": "2782ae407bdf7fdfec39c82b93a76a03c7a0452e12ac833e77b2882172645dc7"
+      }
+    },
+    {
+      "csv_row": 12,
+      "image_id": "c31d1c75f07345b186ae46ed0a704260e6b60d8cd56a543f90793cf7f82786aa",
+      "region_id": "confirmed-c31d1c75f07345b1-0",
+      "box": [
+        146.432,
+        278.528,
+        911.36,
+        439.296
+      ],
+      "sources": [
+        {
+          "path": "media/ui.zip/EmberSplash.tga",
+          "file_sha256": "2756c04af09f385b8b75462e8d02e374c93f89b75cd474586a8158a011b8170f",
+          "image_id": "c31d1c75f07345b186ae46ed0a704260e6b60d8cd56a543f90793cf7f82786aa",
+          "width": 1024,
+          "height": 1024,
+          "provenance": {
+            "archive": "media/ui.zip",
+            "member": "EmberSplash.tga",
+            "texture": "media/ui.zip/EmberSplash.tga"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "启动图羊皮纸有独立标题与世界观介绍正文。底部是三张装饰用缩略截图。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\13a2211dfc94976a5714706bbf85a73230eb8bb398a6354e04bac4a27871d2c9\\7.png",
+        "package_hash": "2782ae407bdf7fdfec39c82b93a76a03c7a0452e12ac833e77b2882172645dc7"
+      }
+    },
+    {
+      "csv_row": 13,
+      "image_id": "c31d1c75f07345b186ae46ed0a704260e6b60d8cd56a543f90793cf7f82786aa",
+      "region_id": "confirmed-c31d1c75f07345b1-1",
+      "box": [
+        34.816,
+        515.072,
+        992.256,
+        630.784
+      ],
+      "sources": [
+        {
+          "path": "media/ui.zip/EmberSplash.tga",
+          "file_sha256": "2756c04af09f385b8b75462e8d02e374c93f89b75cd474586a8158a011b8170f",
+          "image_id": "c31d1c75f07345b186ae46ed0a704260e6b60d8cd56a543f90793cf7f82786aa",
+          "width": 1024,
+          "height": 1024,
+          "provenance": {
+            "archive": "media/ui.zip",
+            "member": "EmberSplash.tga",
+            "texture": "media/ui.zip/EmberSplash.tga"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "启动图羊皮纸有独立标题与世界观介绍正文。底部是三张装饰用缩略截图。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\13a2211dfc94976a5714706bbf85a73230eb8bb398a6354e04bac4a27871d2c9\\7.png",
+        "package_hash": "2782ae407bdf7fdfec39c82b93a76a03c7a0452e12ac833e77b2882172645dc7"
+      }
+    },
+    {
+      "csv_row": 12,
+      "image_id": "423398f8835ceac2e88fcc5cbde8f85d20154e4c5513b7ea0c3ae586dbcdcdb9",
+      "region_id": "confirmed-423398f8835ceac2-0",
+      "box": [
+        171.008,
+        444.416,
+        893.952,
+        617.472
+      ],
+      "sources": [
+        {
+          "path": "media/ui.zip/loading_image.tga",
+          "file_sha256": "de671afc52d7886fb48bc7e4ce1a49edd0857691e135312df0c907bfcc3792db",
+          "image_id": "423398f8835ceac2e88fcc5cbde8f85d20154e4c5513b7ea0c3ae586dbcdcdb9",
+          "width": 1024,
+          "height": 1024,
+          "provenance": {
+            "archive": "media/ui.zip",
+            "member": "loading_image.tga",
+            "texture": "media/ui.zip/loading_image.tga"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "加载图中央饰牌内清楚可读 EMBER。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\13a2211dfc94976a5714706bbf85a73230eb8bb398a6354e04bac4a27871d2c9\\3.png",
+        "package_hash": "2782ae407bdf7fdfec39c82b93a76a03c7a0452e12ac833e77b2882172645dc7"
+      }
+    },
+    {
+      "csv_row": 12,
+      "image_id": "061f3810049fbbb9b10cc160daf846ab291654f24221d3324591c2809724c522",
+      "region_id": "confirmed-061f3810049fbbb9-0",
+      "box": [
+        955.5,
+        743.424,
+        1749.93,
+        960.0
+      ],
+      "sources": [
+        {
+          "path": "media/ui.zip/main_menu_bg.png",
+          "file_sha256": "32469f36c8c233aa8619835dd882c7094a6de822334d5c0d2dc1dbf7d5ad800f",
+          "image_id": "061f3810049fbbb9b10cc160daf846ab291654f24221d3324591c2809724c522",
+          "width": 2730,
+          "height": 1536,
+          "provenance": {
+            "archive": "media/ui.zip",
+            "member": "main_menu_bg.png",
+            "texture": "media/ui.zip/main_menu_bg.png"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "主菜单画面中央饰牌明确有游戏标题，已分别圈定字形与外侧宝石装饰。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\13a2211dfc94976a5714706bbf85a73230eb8bb398a6354e04bac4a27871d2c9\\1.png",
+        "package_hash": "2782ae407bdf7fdfec39c82b93a76a03c7a0452e12ac833e77b2882172645dc7"
+      }
+    },
+    {
+      "csv_row": 14,
+      "image_id": "8ea3fb374bd238a88d0dbd59efe9e7259ece8ce4cc0da97d760da21f7352f505",
+      "region_id": "confirmed-8ea3fb374bd238a8-0",
+      "box": [
+        656.384,
+        834.56,
+        939.008,
+        973.824
+      ],
+      "sources": [
+        {
+          "path": "media/ui.zip/map_angled.tga",
+          "file_sha256": "bd488b8e3ce45a2e343266ef19702d862e84e8f3ae0459c40c3931bd65f4a45d",
+          "image_id": "8ea3fb374bd238a88d0dbd59efe9e7259ece8ce4cc0da97d760da21f7352f505",
+          "width": 1024,
+          "height": 1024,
+          "provenance": {
+            "archive": "media/ui.zip",
+            "member": "map_angled.tga",
+            "texture": "media/ui.zip/map_angled.tga"
+          }
+        }
+      ],
+      "confirmation": {
+        "status": "agent_visual_confirmed",
+        "reason": "世界地图右下角的花体地名清楚可读 Domus。",
+        "reviewer_type": "conversation_agent",
+        "model_label": "GPT-6",
+        "evidence": "tiered\\agent\\661d0e27bb24daf7a23d64e27f4198907796bdfb0762c502abc92a37ddc36a18\\59.png",
+        "package_hash": "4ea3465867c2974c6298e2288a9e5e563e1ee0c6512a96e4f7258ccd956bab68"
+      }
+    }
+  ],
+  "scan_hash": "e531cfe5c2ecbd31d68ea025afd4a05b14a0a8d27a5baec150744aebd78cf202",
+  "plan_hash": "6587a70d2de6b7ed6a4cd300e80185007ead8f5b25cfd25bf228867c96d3fc36",
+  "unresolved_image_ids": [
+    "16b8d010fb9282eadb283ea99c27cd3fadeb2b6b60c34061be4199715071c9ef",
+    "18681af4078c21a30eb9afc3a237c67c97f01d62b46869e6ef245de5f1398b26",
+    "7a087fe6600bcd74760ea6bd0c90b97fd988b44850fc18b530e165b85d857087",
+    "9fa909058d44f23228717503e3db66ccdbd9ac1abf92813bfe8292ac28e3651e",
+    "b140e6a73e722b7f2d54d1a5aed81de6e8c7f79c4c57851b64bbc238aa2ad614",
+    "cefebeb0edb0162929380926c02e3f5b92c77d0e70c80ddfc2e10715ffb417a7",
+    "d5e2945d8af48da2f2f6aa5bf0bbc5b68ef57f4e61354501e6e720945b929913"
+  ],
+  "scope": "visually_confirmed_subset",
+  "human_approval": false
+}
