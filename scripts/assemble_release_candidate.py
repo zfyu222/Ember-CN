@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import sys
+from zipfile import ZIP_DEFLATED, ZipFile
 
 TITLE = '[子非鱼Ai汉化]《余烬》/《Ember》'
 
@@ -62,11 +64,59 @@ def assemble(prep, output, installer):
     print(f"{len(manifest['targets'])} targets; {len(files)} package files")
 
 
+def release_zip(project, staged):
+    sys.path.insert(0, str(project.parents[1] / 'Tools/localization'))
+    from translation_workflow import Workflow
+
+    manifest = json.loads((staged/'PATCH_MANIFEST.json').read_text('utf-8'))
+    approved = Workflow(project).release_check()
+    targets = {(r['path'], r['sha256']) for r in manifest['targets']}
+    tested = {(r['game_path'], r['sha256']) for r in approved['payload_files']}
+    if targets != tested:
+        raise ValueError('当前发布候选与发布检查记录的载荷不一致。')
+    names = set()
+    for row in manifest['files']:
+        relative = Path(row['path'])
+        if relative.is_absolute() or '..' in relative.parts or relative.as_posix() in names:
+            raise ValueError('无效或重复的包内路径。')
+        actual = file_record(staged/relative, row['path'])
+        if actual != row:
+            raise ValueError(f'发布文件已变化：{relative}')
+        names.add(relative.as_posix())
+    names |= {'PATCH_MANIFEST.json','SHA256SUMS.txt'}
+    if names != {p.relative_to(staged).as_posix() for p in staged.rglob('*') if p.is_file()}:
+        raise ValueError('发布目录内容与清单不符。')
+    delta = json.loads((staged/'汉化文件/delta.json').read_text('utf-8'))
+    if {(r['path'], r['sha256']) for r in delta['files']} != targets:
+        raise ValueError('差分重建目标与发布清单不一致。')
+    checks = [*manifest['files'], file_record(staged/'PATCH_MANIFEST.json','PATCH_MANIFEST.json')]
+    expected = ''.join(f"{r['sha256']}  {r['path']}\n" for r in checks)
+    if (staged/'SHA256SUMS.txt').read_text('utf-8') != expected:
+        raise ValueError('SHA256SUMS.txt 与清单不一致。')
+    output = project/'Dispatch'/'Ember_子非鱼汉化1.0.zip'
+    with ZipFile(output, 'x', ZIP_DEFLATED) as archive:
+        for name in sorted(names):
+            archive.write(staged/name, name)
+    with ZipFile(output) as archive:
+        if set(archive.namelist()) != names or archive.testzip():
+            raise ValueError('ZIP 校验未通过。')
+    print(output)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--preparation',type=Path,required=True)
-    parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--preparation',type=Path)
+    parser.add_argument('--output',type=Path)
+    parser.add_argument('--release-project',type=Path, help='仅在当前载荷通过发布检查后生成正式 ZIP')
+    parser.add_argument('--staged',type=Path)
     args = parser.parse_args()
-    if args.output.exists():
-        raise FileExistsError(args.output)
-    assemble(args.preparation,args.output,Path(__file__).with_name('player_delta_installer.ps1'))
+    if args.release_project:
+        if not args.staged or args.preparation or args.output:
+            parser.error('--release-project requires --staged')
+        release_zip(args.release_project.resolve(),args.staged.resolve())
+    else:
+        if not args.preparation or not args.output or args.staged:
+            parser.error('preparation requires --preparation and --output')
+        if args.output.exists():
+            raise FileExistsError(args.output)
+        assemble(args.preparation,args.output,Path(__file__).with_name('player_delta_installer.ps1'))
