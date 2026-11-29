@@ -20,8 +20,11 @@ function Resolve-Child([string]$Parent, [string]$Relative) {
     return $path
 }
 function Get-Digest([string]$Path) {
-    if ([IO.File]::Exists($Path)) { return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
-    return ''
+    if (![IO.File]::Exists($Path)) { return '' }
+    $stream = [IO.File]::OpenRead($Path)
+    $algorithm = [Security.Cryptography.SHA256]::Create()
+    try { return ([BitConverter]::ToString($algorithm.ComputeHash($stream))).Replace('-','').ToLowerInvariant() }
+    finally { $algorithm.Dispose(); $stream.Dispose() }
 }
 function Copy-Range($InputStream, $OutputStream, [long]$Offset, [long]$Length, [byte[]]$Buffer) {
     if ($Offset -lt 0 -or $Length -lt 0 -or $Length -gt $InputStream.Length - $Offset) { throw '补丁片段超出文件范围。' }
