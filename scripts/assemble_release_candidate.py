@@ -14,7 +14,7 @@ def describe(config):
     return '\n\n'.join((
         TITLE,
         'Steam商店: https://store.steampowered.com/app/339580/Ember/',
-        f"下载地址:{config['github']}/releases/\n"
+        f"下载地址:{config.get('download_url', config['github'] + '/releases/')}\n"
         f"或者网盘链接: {config['mirror_name']} {config['mirror_url']}\n"
         '请订阅github地址或者网盘地址，以便在补丁更新时获得通知',
         '游戏介绍\n你将扮演复活的光明使者，带领同伴从地下古冢出发，穿过森林、荒漠和地牢。'

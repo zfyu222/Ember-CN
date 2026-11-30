@@ -30,6 +30,7 @@ Desktop.ini
 /TranslateFiles/cache/
 /TranslateFiles/backups/
 /TranslateFiles/image-text/TranslateFiles/backups/
+/TranslateFiles/mouse-books/
 /LocalPatch/
 /LocalBackup/
 
@@ -37,7 +38,10 @@ Desktop.ini
 /Dispatch/Artwork/title.png
 /Dispatch/Preparation/Delta/
 /Dispatch/Preparation/Files/
+/Dispatch/Files/
 /Dispatch/*.zip
+
 /ember_text.csv
 /ember_text.context.json
 /ember_images_text.csv
+/ember_mouse_books_text.csv

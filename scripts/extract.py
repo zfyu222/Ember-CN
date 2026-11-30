@@ -100,8 +100,9 @@ def gather(game):
 def main():
     parser = argparse.ArgumentParser(description='Extract Ember display text and resource identities')
     parser.add_argument('--game', type=Path, default=PROJECT / 'Game')
+    parser.add_argument('--output', type=Path, default=PROJECT / 'ember_text.csv')
     args = parser.parse_args()
-    source = PROJECT / 'ember_text.csv'
+    source = args.output
     context = source.with_suffix('.context.json')
     if context.exists():
         raise FileExistsError(context)

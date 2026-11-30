@@ -1,4 +1,4 @@
-"""Patch the Ember 1.046 text-width helper to copy complete UTF-8 prefixes."""
+"""Build the Ember 1.046 UTF-8 width and text conversion fixes."""
 import argparse
 import hashlib
 import struct
@@ -11,16 +11,66 @@ import pefile
 ORIGINAL_SHA256 = '74eb26e6c3819e842f87f36fbfd031bb4fe780204337ad788e2ca59e0eb772ac'
 CALL_RVA = 0x8FB16
 ORIGINAL_CALL = bytes.fromhex('ff15f4116600')
+TEXT_FALLBACK_RVA = 0x8A2A0
+FALLBACK_PROLOGUE = bytes.fromhex('558bec6aff')
+WRAP_HOOK_RVA = 0x8FACE
+WRAP_HOOK_BYTES = bytes.fromhex('33ff33f6899d94f7ffff')
 
 
-def assemble():
+def assemble(name='utf8_width_prefix.s', definitions=()):
     with tempfile.TemporaryDirectory(prefix='ember-utf8-') as folder:
         obj = Path(folder) / 'copy.o'
         binary = obj.with_suffix('.bin')
-        source = Path(__file__).with_name('utf8_width_prefix.s')
-        subprocess.run(['as', '--32', '-o', str(obj), str(source)], check=True)
+        source = Path(__file__).with_name(name)
+        subprocess.run(['as', '--32', *definitions, '-o', str(obj), str(source)], check=True)
         subprocess.run(['objcopy', '-O', 'binary', '-j', '.text', str(obj), str(binary)], check=True)
         return binary.read_bytes()
+
+
+def build_wrap_code(rva):
+    with tempfile.TemporaryDirectory(prefix='ember-wrap-') as folder:
+        source_dir = Path(__file__).parent
+        generated = Path(folder) / 'wrap.s'
+        combined = Path(folder) / 'combined.s'
+        obj = Path(folder) / 'wrap.o'
+        binary = Path(folder) / 'wrap.bin'
+        subprocess.run(
+            ['gcc', '-m32', '-Os', '-S', '-ffreestanding', '-fno-jump-tables',
+             '-fno-asynchronous-unwind-tables', '-fno-stack-protector',
+             '-mpreferred-stack-boundary=2', '-o', str(generated), str(source_dir / 'cjk_wrap.c')],
+            check=True,
+        )
+        combined.write_bytes((source_dir / 'cjk_wrap_entry.s').read_bytes() + b'\n.att_syntax\n' + generated.read_bytes())
+        subprocess.run(['as', '--32', '--defsym', f'WRAP_RVA={rva}', '-o', str(obj), str(combined)], check=True)
+        relocations = subprocess.check_output(['objdump', '-r', str(obj)], text=True)
+        if 'RELOCATION RECORDS' in relocations:
+            raise ValueError(f'Unresolved relocations in wrap code:\n{relocations}')
+        subprocess.run(['objcopy', '-O', 'binary', '-j', '.text', str(obj), str(binary)], check=True)
+        return binary.read_bytes()
+
+
+def align(value, boundary):
+    return ((value + boundary - 1) // boundary) * boundary
+
+
+def add_wrap_section(pe, patched):
+    opt = pe.OPTIONAL_HEADER
+    rva = opt.SizeOfImage
+    code = build_wrap_code(rva)
+    section_offset = pe.sections[-1].get_file_offset() + 40
+    raw_offset = len(patched)
+    raw_size = align(len(code), opt.FileAlignment)
+    if (section_offset + 40 > opt.SizeOfHeaders or any(patched[section_offset:section_offset + 40]) or
+            pe.get_overlay_data_start_offset() is not None or raw_offset % opt.FileAlignment):
+        raise ValueError('No space for a file-backed wrap section')
+    struct.pack_into('<8s6I2HI', patched, section_offset, b'.cnwrap', len(code), rva,
+                     raw_size, raw_offset, 0, 0, 0, 0, 0x60000020)
+    struct.pack_into('<H', patched, pe.FILE_HEADER.get_field_absolute_offset('NumberOfSections'), len(pe.sections) + 1)
+    struct.pack_into('<I', patched, opt.get_field_absolute_offset('SizeOfCode'), opt.SizeOfCode + raw_size)
+    struct.pack_into('<I', patched, opt.get_field_absolute_offset('SizeOfImage'),
+                     align(rva + len(code), opt.SectionAlignment))
+    patched.extend(code.ljust(raw_size, b'\0'))
+    return rva
 
 
 def build(original, code):
@@ -32,10 +82,19 @@ def build(original, code):
     cave_rva = section.VirtualAddress + size
     cave_offset = section.PointerToRawData + size
     call_offset = pe.get_offset_from_rva(CALL_RVA)
+    fallback_offset = pe.get_offset_from_rva(TEXT_FALLBACK_RVA)
+    wrap_offset = pe.get_offset_from_rva(WRAP_HOOK_RVA)
+    fallback_rva = cave_rva + len(code)
+    fallback = assemble('utf8_text_fallback.s', ('--defsym', f'FALLBACK_RVA={fallback_rva}'))
+    payload = code + fallback
     if original[call_offset:call_offset + 6] != ORIGINAL_CALL:
         raise ValueError('Expected the original cdecl strncpy call at the wrap site')
-    if len(code) > section.SizeOfRawData - size or any(original[cave_offset:cave_offset + len(code)]):
-        raise ValueError('The UTF-8 routine does not fit unused file-backed code padding')
+    if original[fallback_offset:fallback_offset + 5] != FALLBACK_PROLOGUE:
+        raise ValueError('Expected the original fastcall text fallback prologue')
+    if original[wrap_offset:wrap_offset + len(WRAP_HOOK_BYTES)] != WRAP_HOOK_BYTES:
+        raise ValueError('Expected the original caption wrap setup')
+    if len(payload) > section.SizeOfRawData - size or any(original[cave_offset:cave_offset + len(payload)]):
+        raise ValueError('The UTF-8 routines do not fit unused file-backed code padding')
     # The old indirect call's absolute IAT operand has a HIGHLOW fixup.
     # The new relative call must not be adjusted when the EXE is rebased.
     fixups = [entry for block in pe.DIRECTORY_ENTRY_BASERELOC for entry in block.entries
@@ -49,16 +108,32 @@ def build(original, code):
         raise ValueError('Incorrect relocation offset')
     patched = bytearray(original)
     patched[call_offset:call_offset + 6] = b'\xe8' + struct.pack('<i', cave_rva - (CALL_RVA + 5)) + b'\x90'
-    patched[cave_offset:cave_offset + len(code)] = code
-    struct.pack_into('<I', patched, section.get_field_absolute_offset('Misc_VirtualSize'), size + len(code))
+    patched[fallback_offset:fallback_offset + 5] = b'\xe9' + struct.pack('<i', fallback_rva - (TEXT_FALLBACK_RVA + 5))
+    patched[cave_offset:cave_offset + len(payload)] = payload
+    struct.pack_into('<I', patched, section.get_field_absolute_offset('Misc_VirtualSize'), size + len(payload))
     struct.pack_into('<H', patched, offset, old_fixup & 0xfff)
+    wrap_rva = add_wrap_section(pe, patched)
+    patched[wrap_offset:wrap_offset + len(WRAP_HOOK_BYTES)] = (
+        b'\xe9' + struct.pack('<i', wrap_rva - (WRAP_HOOK_RVA + 5)) + b'\x90' * (len(WRAP_HOOK_BYTES) - 5)
+    )
     check = pefile.PE(data=bytes(patched))
     encoded_target = CALL_RVA + 5 + struct.unpack_from('<i', patched, call_offset + 1)[0]
     if encoded_target != cave_rva or check.get_offset_from_rva(cave_rva) != cave_offset:
         raise ValueError('Patched call target is not mapped as expected')
+    if check.get_offset_from_rva(fallback_rva) != cave_offset + len(code):
+        raise ValueError('Patched fallback is not mapped as expected')
+    if fallback_rva != TEXT_FALLBACK_RVA + 5 + struct.unpack_from('<i', patched, fallback_offset + 1)[0]:
+        raise ValueError('Patched fallback jump target differs from the assembled route')
+    if check.get_offset_from_rva(wrap_rva) != len(original) or check.sections[-1].Name.rstrip(b'\0') != b'.cnwrap':
+        raise ValueError('Patched caption wrap entry does not match the new executable section')
+    if wrap_rva != WRAP_HOOK_RVA + 5 + struct.unpack_from('<i', patched, wrap_offset + 1)[0]:
+        raise ValueError('Patched caption jump target differs from the assembled route')
     if any(entry.type != 0 and CALL_RVA <= entry.rva < CALL_RVA + 6
            for block in check.DIRECTORY_ENTRY_BASERELOC for entry in block.entries):
         raise ValueError('Stale relocation still present')
+    if any(entry.type != 0 and WRAP_HOOK_RVA <= entry.rva < WRAP_HOOK_RVA + len(WRAP_HOOK_BYTES)
+           for block in check.DIRECTORY_ENTRY_BASERELOC for entry in block.entries):
+        raise ValueError('Unexpected relocation at the caption wrap hook')
     return bytes(patched)
 
 
@@ -76,4 +151,4 @@ if __name__ == '__main__':
     if args.test_code:
         with args.test_code.open('xb') as output:
             output.write(code)
-    print(f'{len(code)} code bytes; SHA-256 {hashlib.sha256(data).hexdigest()}')
+    print(f'SHA-256 {hashlib.sha256(data).hexdigest()}')

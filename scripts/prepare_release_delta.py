@@ -66,16 +66,18 @@ def zip_plan(before, after):
 def byte_plan(before, after, executable):
     original, updated = before.read_bytes(), after.read_bytes()
     if executable:
-        if len(original) != len(updated):
-            raise ValueError('Unexpected resized executable')
+        if len(updated) < len(original):
+            raise ValueError('Unexpected truncated executable')
         start = 0
-        while start < len(updated):
+        while start < len(original):
             same = original[start] == updated[start]
             end = start + 1
-            while end < len(updated) and (original[end] == updated[end]) == same:
+            while end < len(original) and (original[end] == updated[end]) == same:
                 end += 1
             yield (start if same else None), end - start, (None if same else updated[start:end])
             start = end
+        if len(updated) > len(original):
+            yield None, len(updated) - len(original), updated[len(original):]
         return
     old_lines, new_lines = original.splitlines(keepends=True), updated.splitlines(keepends=True)
     offsets = [0]
@@ -105,17 +107,24 @@ def build(project, output, replay):
     for backup, staging in (
         ('steam-build2430629-original', 'ember-steam-test'),
         ('steam-utf8-wrap-original', 'utf8-wrap-fix'),
+        ('steam-quest-journal-before-wrap', 'quest-journal-wrap'),
+        ('steam-display-fixes-original', 'ember-display-fixes'),
+        ('steam-before-cjk-auto-wrap', 'cjk-auto-wrap'),
     ):
         folder = project / 'LocalBackup' / backup
         manifest = json.loads((folder / 'manifest.json').read_text('utf-8'))
         for row in manifest['files']:
             path = row['path']
-            if path in entries:
-                raise ValueError(f'Duplicate target {path}')
             before = folder / 'originals' / path
             after = project / 'LocalPatch' / staging / path
             if hash_file(before) != row['before_sha256'] or hash_file(after) != row['installed_sha256']:
                 raise ValueError(f'Original or installed file changed: {path}')
+            if path in entries:
+                previous, original, _ = entries[path]
+                if previous['installed_sha256'] != row['before_sha256']:
+                    raise ValueError(f'Broken update chain for {path}')
+                before = original
+                row = {**row, 'before_sha256': previous['before_sha256']}
             entries[path] = (row, before, after)
     output.mkdir(parents=True)
     replay.mkdir(parents=True)

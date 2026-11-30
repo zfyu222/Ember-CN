@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "source_sha256": "e9073421c32a29222e8c0092c4dc0c8bcae4651397b0b0e72a77245a98b6a502",
+  "records": [
+    {
+      "ordinal": 1,
+      "resource": "world/books/mouse_input/A Guide to Crafting.bck#element=4/text",
+      "source_sha256": "115044a8c3a02015c1480c1ccd5f41e3f536d5af148d40f8398acc6b3569ae68"
+    },
+    {
+      "ordinal": 2,
+      "resource": "world/books/mouse_input/A Guide to Getting Around.bck#element=4/text",
+      "source_sha256": "b3fa8e77fe75094fb1d3b009177ea741920de485e51e2e850c596bf286d5fdb4"
+    },
+    {
+      "ordinal": 3,
+      "resource": "world/books/mouse_input/A Guide to Getting Dressed.bck#element=4/text",
+      "source_sha256": "8c9a3455a1278a91e28c94dea408426488946edf0d816efb9e6d1aff7867ff0c"
+    },
+    {
+      "ordinal": 4,
+      "resource": "world/books/mouse_input/A Guide to Scavenging.bck#element=4/text",
+      "source_sha256": "a1ecd8dabd3e5ad9401f6e6bb46d296349a438a39e2c8c80cd1ad10d7ffed3d2"
+    },
+    {
+      "ordinal": 5,
+      "resource": "world/books/mouse_input/A Guide to Special Abilities.bck#element=4/text",
+      "source_sha256": "246b4f5427c304156a319a773366d64ba2424d647297dc7fba1d01bf82a06761"
+    }
+  ]
+}

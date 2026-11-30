@@ -10,6 +10,10 @@ from extract import PROJECT, TABLE_LABELS, gather, table_entries
 from workflow_resource_occurrences import ResourceResolver
 
 
+QUEST_BODY_FIELDS = {'Quest_Text', 'Completed_Text'}
+QUEST_LINE_UNITS = 36
+
+
 def escape_xml(text):
     return escape(text, {'"': '&quot;', "'": '&apos;', '\r': '&#xD;', '\n': '&#xA;', '\t': '&#x9;'})
 
@@ -38,7 +42,46 @@ def wrap_book_page(text, width):
     return '\r\n'.join(paragraphs)
 
 
+def wrap_quest_body(text):
+    """Add hard line breaks for the quest journal's right-hand text column."""
+    opening = '（《〈「『【〔［｛('
+    closing = '，。！？；：、）》〉」』】〕］｝…,.!?;:)'
+    lines = []
+    for paragraph in text.split('\n'):
+        if not re.search(r'[\u3400-\u9fff]', paragraph):
+            lines.append(paragraph)
+            continue
+        start = units = 0
+        for end, char in enumerate(paragraph):
+            weight = 2 if east_asian_width(char) in ('W', 'F') else 1
+            if units + weight > QUEST_LINE_UNITS:
+                cut = end
+                while cut > max(start + 1, end - 3) and (
+                    paragraph[cut] in closing or paragraph[cut - 1] in opening
+                ):
+                    cut -= 1
+                lines.append(paragraph[start:cut])
+                start = cut
+                units = sum(2 if east_asian_width(c) in ('W', 'F') else 1 for c in paragraph[cut:end])
+            units += weight
+        lines.append(paragraph[start:])
+    return '\n'.join(lines)
+
+
+def quest_body_string_ids(game):
+    path = game / 'world/quests.xml'
+    uses = defaultdict(set)
+    for node in ET.parse(path).iter():
+        for field, value in node.attrib.items():
+            match = re.fullmatch(r'<stringid:(\d+),(\d+)>', value)
+            if match and field.endswith('_stringid'):
+                uses[tuple(map(int, match.groups()))].add((node.tag, field.removesuffix('_stringid')))
+    body_fields = {('quest', field) for field in QUEST_BODY_FIELDS}
+    return {key for key, fields in uses.items() if fields <= body_fields}
+
+
 def write_tables(game, output, replacements):
+    quest_bodies = quest_body_string_ids(game)
     for number in range(1, len(TABLE_LABELS) + 1):
         relative = f'strings/stringtable{number:02}.txt'
         path = game / relative
@@ -49,6 +92,10 @@ def write_tables(game, output, replacements):
             text = replacements.pop(f'{relative}#stringid={number},{index}', None)
             if text is None:
                 continue
+            if (number, index) in quest_bodies:
+                text = wrap_quest_body(text)
+                if '\n' in text:
+                    quoted = True
             if not text.strip() or any(char in text for char in '\0\t|') or text.startswith(('\n', '\r')):
                 raise ValueError(f'Invalid Ember record {number},{index}')
             if text.startswith('"') and not quoted:
@@ -104,6 +151,8 @@ def write_xml(game, output, relative, fields):
                     translated = selection.pop(field)
                     if book_width is not None and tag == 'Page' and field == 'text':
                         translated = wrap_book_page(translated, book_width)
+                    elif relative == 'world/quests.xml' and tag == 'quest' and field in QUEST_BODY_FIELDS:
+                        translated = wrap_quest_body(translated)
                     changes.append((base + a, base + b, escape_xml(translated).encode('utf-8')))
             if selection:
                 raise ValueError(f'Unmatched XML fields at {relative}:{index}: {selection.keys()}')

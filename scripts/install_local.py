@@ -10,6 +10,14 @@ from extract import PROJECT
 
 EMBER_EXE = '74eb26e6c3819e842f87f36fbfd031bb4fe780204337ad788e2ca59e0eb772ac'
 EMBER_UTF8_EXE = '81190ac8401be75fd672683295f289099f069b35bb53df858401ba6f4eb60f0a'
+EMBER_UTF8_UI_EXE = '291d9b7f88da0bb9e7b20ca887a9a7feda40bc4bea01744b2301cc6e1048e7aa'
+EMBER_CJK_WRAP_EXE = '14f2e159522843ceecba4cff8ab43b88d7e8d85be18e846339c38abe603acc79'
+EXE_UPGRADES = {
+    EMBER_EXE: {EMBER_UTF8_EXE, EMBER_UTF8_UI_EXE, EMBER_CJK_WRAP_EXE},
+    EMBER_UTF8_EXE: {EMBER_UTF8_UI_EXE, EMBER_CJK_WRAP_EXE},
+    EMBER_UTF8_UI_EXE: {EMBER_CJK_WRAP_EXE},
+    EMBER_CJK_WRAP_EXE: set(),
+}
 
 
 def digest(path):
@@ -40,7 +48,7 @@ def install(game, patch, backup):
     if game == patch or game.is_relative_to(patch) or patch.is_relative_to(game):
         raise ValueError('Staged patch and game must be separate directories')
     game_exe_hash = digest(game / 'Ember.exe')
-    if game_exe_hash not in (EMBER_EXE, EMBER_UTF8_EXE):
+    if game_exe_hash not in EXE_UPGRADES:
         raise ValueError('Ember executable differs from Steam Build 2430629')
     if backup.exists():
         raise FileExistsError(backup)
@@ -58,8 +66,8 @@ def install(game, patch, backup):
         if not target.is_file():
             raise FileNotFoundError(target)
         old, new = digest(target), digest(src)
-        if executable and (old != game_exe_hash or new != EMBER_UTF8_EXE):
-            raise ValueError('Executable payload must match the verified Ember UTF-8 fix')
+        if executable and (old != game_exe_hash or (new != old and new not in EXE_UPGRADES[old])):
+            raise ValueError('Executable payload must match a verified Ember UTF-8 upgrade')
         if old != new:
             rows.append((relative, src, target, old, new))
     if not rows:
@@ -102,8 +110,9 @@ def restore(game, backup):
     manifest = json.loads((backup / 'manifest.json').read_text('utf-8'))
     allowed_exe = {manifest['exe_sha256']}
     for item in manifest['files']:
-        if item['path'] == 'Ember.exe' and item['before_sha256'] == EMBER_EXE and item['installed_sha256'] == EMBER_UTF8_EXE:
-            allowed_exe.add(EMBER_UTF8_EXE)
+        before, after = item['before_sha256'], item['installed_sha256']
+        if item['path'] == 'Ember.exe' and before == manifest['exe_sha256'] and after in EXE_UPGRADES.get(before, ()):
+            allowed_exe.add(after)
     if Path(manifest['game']) != game or digest(game / 'Ember.exe') not in allowed_exe:
         raise ValueError('Backup is for another game directory or executable')
     rows = []
