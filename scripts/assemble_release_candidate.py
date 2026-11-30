@@ -46,7 +46,9 @@ def assemble(prep, output, installer):
     helper.mkdir()
     shutil.copy2(installer,helper/'patch.ps1')
     for label, action in (('安装','Install'),('卸载','Uninstall')):
-        body = '@echo off\nchcp 65001 >nul\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0汉化工具\\patch.ps1" -Action ' + action + '\npause\n'
+        body = ('@echo off\nchcp 65001 >nul\n'
+                'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0汉化工具\\patch.ps1" -Action '
+                + action + '\nset "patch_status=%errorlevel%"\npause\nexit /b %patch_status%\n')
         (output/f'{label}汉化.cmd').write_text(body,'utf-8',newline='\r\n')
     shutil.copytree(prep/'Licenses',output/'字体许可')
     (output/'补丁说明.txt').write_text(describe(config),'utf-8-sig')
