@@ -100,6 +100,7 @@
 - 2026-11-30 - 同步任务说明换行修复。
 - 2026-11-30 - 同步背包名称、全部拿取提示及七本鼠标版教程书修复。
 - 2026-11-30 - 同步共用中文自动换行。
+- 2026-11-30 - 发布 v1.0。
 
 ## 对外发布
 
@@ -107,7 +108,9 @@
 
 首版包括背包和拾取提示修复、七本鼠标版教程，以及任务日志、对话和物品详情使用的中文自动换行。封面位于 [Dispatch/Artwork/title.jpg](Dispatch/Artwork/title.jpg)，以 [Steam 官方图](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/339580/header.jpg?t=1591259546)为素材。
 
-[GitHub Releases](https://github.com/zfyu222/Ember-CN/releases/) · [百度网盘 Ember](https://pan.baidu.com/s/5Rlp8Oaiow3F9BVNZ1DW8fw)
+已验证安装、旧候选版升级、重复安装、卸载、损坏载荷拒绝和匿名下载。公开工程版本为 `91d1279`，发布包 SHA-256 为 `23cc62c4ce849365d4d59cc5ba20d2f77910dc94d0b31228c2415520f725ba52`。
+
+[GitHub v1.0 发布页](https://github.com/zfyu222/Ember-CN/releases/tag/v1.0) · [百度网盘 Ember](https://pan.baidu.com/s/5Rlp8Oaiow3F9BVNZ1DW8fw)
 
 ### 开发入口
 
