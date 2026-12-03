@@ -119,6 +119,7 @@
 - 2026-12-03 - 同步队友对白触发修复。
 - 2026-12-03 - 发布 v1.1。
 - 2026-12-03 - 同步离队后的对白和归位修复。
+- 2026-12-03 - 发布 v1.2。
 
 ## 对外发布
 
@@ -132,7 +133,7 @@
 
 v1.1 使用同一 Steam 版本和安装入口，修复队友对白触发。已从公开的 v1.0 ZIP 回放覆盖升级，验证重复安装、全新安装、卸载及拒绝损坏载荷。公开工程版本为 `63c5a97`，发布包 SHA-256 为 `99817d3af87c7654534a1d2e7724373b9aab89e34c8dcc6e2a7ed238b63dc189`。[GitHub v1.1 发布页](https://github.com/zfyu222/Ember-CN/releases/tag/v1.1)
 
-v1.2 使用同一 Steam 版本和安装入口，修复离队角色的对白触发与归位。[GitHub Releases](https://github.com/zfyu222/Ember-CN/releases/)
+v1.2 使用同一 Steam 版本和安装入口，修复离队角色的对白触发与归位。已从公开的 v1.1 ZIP 验证覆盖升级，并验证全新安装、重复安装、卸载和损坏载荷拒绝。公开工程版本为 `b8d3288`，发布包 SHA-256 为 `f484cf30c53b9baa8c2c951bf5e7084c60ba11243337bee388de6746cf0a9dfb`。[GitHub v1.2 发布页](https://github.com/zfyu222/Ember-CN/releases/tag/v1.2)
 
 ### 开发入口
 
