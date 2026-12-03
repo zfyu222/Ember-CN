@@ -60,7 +60,7 @@ def assemble(prep, output, installer, previous):
     delta = json.loads((prep/'Delta/delta.json').read_text('utf-8'))
     config = json.loads((prep/'release-config.json').read_text('utf-8'))
     version = config['version']
-    name = archive_name(version)
+    release_name = archive_name(version)
     guide = describe(config, previous)
     payload = output/'汉化文件'
     payload.mkdir(parents=True)
@@ -77,7 +77,7 @@ def assemble(prep, output, installer, previous):
     shutil.copytree(prep/'Licenses',output/'字体许可')
     (output/'补丁说明.txt').write_text(guide,'utf-8-sig')
     manifest = {
-        'archive': name,
+        'archive': release_name,
         'version': version,
         'install_mode':'ember-delta',
         'targets':[dict(path=r['path'],sha256=r['sha256'],size=r['size'],
