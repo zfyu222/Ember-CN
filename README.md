@@ -110,6 +110,7 @@
 - 2026-11-30 - 同步共用中文自动换行。
 - 2026-11-30 - 发布 v1.0。
 - 2026-12-03 - 同步队友对白触发修复。
+- 2026-12-03 - 发布 v1.1。
 
 ## 对外发布
 
@@ -121,7 +122,7 @@
 
 [GitHub v1.0 发布页](https://github.com/zfyu222/Ember-CN/releases/tag/v1.0) · [百度网盘 Ember](https://pan.baidu.com/s/5Rlp8Oaiow3F9BVNZ1DW8fw)
 
-v1.1 使用同一 Steam 版本和安装入口，修复队友对白触发。下载见 [GitHub Releases](https://github.com/zfyu222/Ember-CN/releases/)。
+v1.1 使用同一 Steam 版本和安装入口，修复队友对白触发。已从公开的 v1.0 ZIP 回放覆盖升级，验证重复安装、全新安装、卸载及拒绝损坏载荷。公开工程版本为 `63c5a97`，发布包 SHA-256 为 `99817d3af87c7654534a1d2e7724373b9aab89e34c8dcc6e2a7ed238b63dc189`。[GitHub v1.1 发布页](https://github.com/zfyu222/Ember-CN/releases/tag/v1.1)
 
 ### 开发入口
 
