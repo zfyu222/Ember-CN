@@ -45,3 +45,36 @@ party_image_base:
     call _match_party_member
     add esp, 12
     ret
+
+/* The original comparisons yield a Boolean in AL. Resume at their existing
+   cleanup so stack ownership, actor selection and coordinates stay intact. */
+.macro exact_party_hook name, selector, continuation, cleanup_state=0
+.global \name
+\name:
+    .if \cleanup_state
+        mov dword ptr [esp + 0x70], \cleanup_state
+    .endif
+    call 1f
+1:
+    pop edx
+    sub edx, WRAP_RVA + (1b - .text)
+    .if \selector == 0
+        mov ecx, ebx
+        cmp dword ptr [ebx + 20], 16
+        cmovae ecx, dword ptr [ebx]
+    .else
+        lea ecx, [edx + \selector]
+    .endif
+    push edx
+    push ecx
+    push eax
+    call _match_exact_party_member
+    add esp, 12
+    .byte 0xe9
+    .long \continuation - WRAP_RVA - (. - .text + 4)
+.endm
+
+exact_party_hook nearby_party_entry, 0, 0x137e79
+exact_party_hook coren_return_entry, 0x2947f8, 0x10d68b
+exact_party_hook corra_return_entry, 0x2947f0, 0x10d71c
+exact_party_hook zannon_return_entry, 0x294808, 0x10d780, 0x1b

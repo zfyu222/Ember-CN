@@ -6,6 +6,6 @@
   "mirror_url": "https://pan.baidu.com/s/5Rlp8Oaiow3F9BVNZ1DW8fw",
   "feedback_url": null,
   "launch_mode": "original_exe",
-  "version": "1.1",
-  "changes": "修复部分场景无法触发队友对白的问题。"
+  "version": "1.2",
+  "changes": "修复离队角色在附近时无法触发对白，以及科伦、科拉、扎农离队后未能归位的问题。"
 }

@@ -17,6 +17,12 @@ WRAP_HOOK_RVA = 0x8FACE
 WRAP_HOOK_BYTES = bytes.fromhex('33ff33f6899d94f7ffff')
 PARTY_CALL_RVA = 0x111F01
 PARTY_CALL_BYTES = bytes.fromhex('ff1588136600')
+PARTY_JUMPS = {
+    'nearby_party_entry': (0x137E21, bytes.fromhex('837b14108bc8')),
+    'coren_return_entry': (0x10D5F0, bytes.fromhex('8bc883791410')),
+    'corra_return_entry': (0x10D6DC, bytes.fromhex('8bc883791410')),
+    'zannon_return_entry': (0x10D771, bytes.fromhex('8bc8c74424701b000000')),
+}
 
 
 def assemble(name='utf8_width_prefix.s', definitions=()):
@@ -50,12 +56,16 @@ def build_wrap_code(rva):
         if 'RELOCATION RECORDS' in relocations:
             raise ValueError(f'Unresolved relocations in wrap code:\n{relocations}')
         symbols = subprocess.check_output(['nm', '--defined-only', str(obj)], text=True)
-        offsets = [int(line.split()[0], 16) for line in symbols.splitlines()
-                   if line.split()[-1:] == ['party_lookup_entry']]
-        if len(offsets) != 1:
-            raise ValueError('Expected one party lookup entry')
+        expected = {'party_lookup_entry', *PARTY_JUMPS}
+        offsets = {}
+        for line in symbols.splitlines():
+            fields = line.split()
+            if len(fields) == 3 and fields[2] in expected:
+                offsets[fields[2]] = int(fields[0], 16)
+        if offsets.keys() != expected:
+            raise ValueError('A party lookup entry is missing')
         subprocess.run(['objcopy', '-O', 'binary', '-j', '.text', str(obj), str(binary)], check=True)
-        return binary.read_bytes(), offsets[0]
+        return binary.read_bytes(), offsets
 
 
 def align(value, boundary):
@@ -65,7 +75,7 @@ def align(value, boundary):
 def add_wrap_section(pe, patched):
     opt = pe.OPTIONAL_HEADER
     rva = opt.SizeOfImage
-    code, party_offset = build_wrap_code(rva)
+    code, offsets = build_wrap_code(rva)
     section_offset = pe.sections[-1].get_file_offset() + 40
     raw_offset = len(patched)
     raw_size = align(len(code), opt.FileAlignment)
@@ -79,7 +89,7 @@ def add_wrap_section(pe, patched):
     struct.pack_into('<I', patched, opt.get_field_absolute_offset('SizeOfImage'),
                      align(rva + len(code), opt.SectionAlignment))
     patched.extend(code.ljust(raw_size, b'\0'))
-    return rva, rva + party_offset
+    return rva, {name: rva + offset for name, offset in offsets.items()}
 
 
 def replace_indirect_call(pe, patched, rva, expected, target):
@@ -99,6 +109,18 @@ def replace_indirect_call(pe, patched, rva, expected, target):
     struct.pack_into('<H', patched, fixup_offset, old_fixup & 0xfff)
 
 
+def replace_with_jump(pe, patched, rva, expected, target):
+    offset = pe.get_offset_from_rva(rva)
+    if patched[offset:offset + len(expected)] != expected:
+        raise ValueError(f'Unexpected code at {rva:#x}')
+    if any(entry.type and rva <= entry.rva < rva + len(expected)
+           for block in pe.DIRECTORY_ENTRY_BASERELOC for entry in block.entries):
+        raise ValueError(f'Unexpected relocation in jump site {rva:#x}')
+    patched[offset:offset + len(expected)] = (
+        b'\xe9' + struct.pack('<i', target - (rva + 5)) + b'\x90' * (len(expected) - 5)
+    )
+
+
 def build(original, code):
     if hashlib.sha256(original).hexdigest() != ORIGINAL_SHA256:
         raise ValueError('Expected untouched Steam Build 2430629 Ember.exe')
@@ -109,14 +131,11 @@ def build(original, code):
     cave_offset = section.PointerToRawData + size
     call_offset = pe.get_offset_from_rva(CALL_RVA)
     fallback_offset = pe.get_offset_from_rva(TEXT_FALLBACK_RVA)
-    wrap_offset = pe.get_offset_from_rva(WRAP_HOOK_RVA)
     fallback_rva = cave_rva + len(code)
     fallback = assemble('utf8_text_fallback.s', ('--defsym', f'FALLBACK_RVA={fallback_rva}'))
     payload = code + fallback
     if original[fallback_offset:fallback_offset + 5] != FALLBACK_PROLOGUE:
         raise ValueError('Expected the original fastcall text fallback prologue')
-    if original[wrap_offset:wrap_offset + len(WRAP_HOOK_BYTES)] != WRAP_HOOK_BYTES:
-        raise ValueError('Expected the original caption wrap setup')
     if len(payload) > section.SizeOfRawData - size or any(original[cave_offset:cave_offset + len(payload)]):
         raise ValueError('The UTF-8 routines do not fit unused file-backed code padding')
     patched = bytearray(original)
@@ -124,11 +143,11 @@ def build(original, code):
     patched[fallback_offset:fallback_offset + 5] = b'\xe9' + struct.pack('<i', fallback_rva - (TEXT_FALLBACK_RVA + 5))
     patched[cave_offset:cave_offset + len(payload)] = payload
     struct.pack_into('<I', patched, section.get_field_absolute_offset('Misc_VirtualSize'), size + len(payload))
-    wrap_rva, party_rva = add_wrap_section(pe, patched)
-    replace_indirect_call(pe, patched, PARTY_CALL_RVA, PARTY_CALL_BYTES, party_rva)
-    patched[wrap_offset:wrap_offset + len(WRAP_HOOK_BYTES)] = (
-        b'\xe9' + struct.pack('<i', wrap_rva - (WRAP_HOOK_RVA + 5)) + b'\x90' * (len(WRAP_HOOK_BYTES) - 5)
-    )
+    wrap_rva, party_entries = add_wrap_section(pe, patched)
+    replace_indirect_call(pe, patched, PARTY_CALL_RVA, PARTY_CALL_BYTES, party_entries['party_lookup_entry'])
+    replace_with_jump(pe, patched, WRAP_HOOK_RVA, WRAP_HOOK_BYTES, wrap_rva)
+    for name, (rva, expected) in PARTY_JUMPS.items():
+        replace_with_jump(pe, patched, rva, expected, party_entries[name])
     check = pefile.PE(data=bytes(patched))
     encoded_target = CALL_RVA + 5 + struct.unpack_from('<i', patched, call_offset + 1)[0]
     if encoded_target != cave_rva or check.get_offset_from_rva(cave_rva) != cave_offset:
@@ -139,15 +158,10 @@ def build(original, code):
         raise ValueError('Patched fallback jump target differs from the assembled route')
     if check.get_offset_from_rva(wrap_rva) != len(original) or check.sections[-1].Name.rstrip(b'\0') != b'.cnwrap':
         raise ValueError('Patched caption wrap entry does not match the new executable section')
-    if wrap_rva != WRAP_HOOK_RVA + 5 + struct.unpack_from('<i', patched, wrap_offset + 1)[0]:
-        raise ValueError('Patched caption jump target differs from the assembled route')
     if any(entry.type != 0 and (CALL_RVA <= entry.rva < CALL_RVA + 6 or
                                PARTY_CALL_RVA <= entry.rva < PARTY_CALL_RVA + 6)
            for block in check.DIRECTORY_ENTRY_BASERELOC for entry in block.entries):
         raise ValueError('Stale relocation still present')
-    if any(entry.type != 0 and WRAP_HOOK_RVA <= entry.rva < WRAP_HOOK_RVA + len(WRAP_HOOK_BYTES)
-           for block in check.DIRECTORY_ENTRY_BASERELOC for entry in block.entries):
-        raise ValueError('Unexpected relocation at the caption wrap hook')
     return bytes(patched)
 
 

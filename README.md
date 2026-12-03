@@ -101,6 +101,13 @@
 - 在隔离 x86 进程调用原版和修复后的队友查找函数，回放 130 个队友覆盖动作和 10 个任务完成对白选择器，并检查队友缺席、英文名和显示名更换。中文换行、UTF-8 转换及测宽的既有回归检查仍通过。已同步本机，游戏场景待复测。
 - 单独回退本轮时使用 `scripts/install_local.py --restore --backup LocalBackup/steam-before-party-dialog-lookup`。完整恢复原版时，先回退本轮，再按前文顺序恢复其他层。
 
+### 离队后的对白与归位
+
+- `StartDialog` 在队伍内找不到指定角色时，会在附近的角色中再找一次。原版 `0x537E21` 处的比较仍要求英文名和显示名完全相同。修复复用字符串表 03 的队友别名，并保留这条查找原有的大小写规则。
+- `LeaveParty` 中允许离队角色归位的分支把角色加入待归位队列。玩家控制器在 `0x50D5F0`、`0x50D6DC`、`0x50D771` 按科伦、科拉和扎农的名字选择原有坐标。修复保留归位时机、坐标和原有清理逻辑，并让中文显示名命中同一分支。
+- 隔离 x86 进程回放了附近角色匹配及三个归位分支，覆盖英文名、中文名、译名变化、大小写差异和拒绝错误角色。v1.1 的 140 处脚本选择器及既有 UTF-8、中文换行回归验证继续通过。修复已装到本机，具体场景待实机复测。
+- 本轮安装前备份位于 `LocalBackup/steam-before-party-world-lookup/`。完整还原原版时先回退本轮，再按前文顺序恢复其他层。已公开的 v1.1 不含本轮修复。
+
 ## 版本记录
 - 2026-11-27 - 初始化汉化项目工作区（start-translate skill）
 - 2026-11-27 - 安装包含常规文本、中文字体及 5 张中文贴图的 Steam 本机测试版。
@@ -111,6 +118,7 @@
 - 2026-11-30 - 发布 v1.0。
 - 2026-12-03 - 同步队友对白触发修复。
 - 2026-12-03 - 发布 v1.1。
+- 2026-12-03 - 同步离队后的对白和归位修复。
 
 ## 对外发布
 
@@ -124,6 +132,8 @@
 
 v1.1 使用同一 Steam 版本和安装入口，修复队友对白触发。已从公开的 v1.0 ZIP 回放覆盖升级，验证重复安装、全新安装、卸载及拒绝损坏载荷。公开工程版本为 `63c5a97`，发布包 SHA-256 为 `99817d3af87c7654534a1d2e7724373b9aab89e34c8dcc6e2a7ed238b63dc189`。[GitHub v1.1 发布页](https://github.com/zfyu222/Ember-CN/releases/tag/v1.1)
 
+v1.2 使用同一 Steam 版本和安装入口，修复离队角色的对白触发与归位。[GitHub Releases](https://github.com/zfyu222/Ember-CN/releases/)
+
 ### 开发入口
 
 - 项目放在 [StaticHanHua](https://github.com/zfyu222/StaticHanHua) 的 `Projects/ember/` 下，`Game/` 指向自己的原版安装。使用 Python 3.12。共享框架提供资源映射辅助模块和贴图流程。[提取脚本](scripts/extract.py)从本机生成源文 CSV。已存在映射的检出目录可以先运行 `python scripts/extract.py --output LocalPatch/source/ember_text.csv`，核对生成映射后，把生成的源文 CSV 放在项目根目录。
@@ -131,5 +141,5 @@ v1.1 使用同一 Steam 版本和安装入口，修复队友对白触发。已�
 - [鼠标版教程译文](ember_mouse_books_text_translated.csv)对应[鼠标版教程映射](ember_mouse_books_text.mapping.json)。运行 `python scripts/mouse_books.py prepare` 提取鼠标版原文，然后用 `python scripts/mouse_books.py build --base Game --source TranslateFiles/mouse-books/ember_mouse_books_text.csv --output LocalPatch/mouse-books` 回填。
 - [图片译文](ember_images_text_translated.csv)、[图片区域映射](ember_images_text.mapping.json)和[合入清单](ImageText/verified_manifest.json)记录贴图翻译及校验。图片分行用[排版脚本](scripts/draw_images.py)，生成贴图需共用静态验收流程。原图和派生成图需在本机准备，归档由[归档回填脚本](scripts/repack_images.py)写入，依赖 Pillow。
 - [字体脚本](scripts/repack_fonts.py)依赖 fontTools 与 Noto Sans SC、Noto Serif SC 可变字体。将上游字体文件放在共用仓库的 `Tools/Fonts/NotoSC/`，使用 `NotoSansSC-variable.ttf`、`NotoSerifSC-variable.ttf` 文件名。 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc)
-- [原生兼容修复](scripts/fix_utf8_wrap.py)读取原版 `Ember.exe`，依赖 pefile、支持 `-m32` 的 GCC 和 GNU as、nm、objdump、objcopy。运行 `python scripts/fix_utf8_wrap.py Game/Ember.exe LocalPatch/party-dialog-lookup/Ember.exe` 构建。
+- [原生兼容修复](scripts/fix_utf8_wrap.py)读取原版 `Ember.exe`，依赖 pefile、支持 `-m32` 的 GCC 和 GNU as、nm、objdump、objcopy。运行 `python scripts/fix_utf8_wrap.py Game/Ember.exe LocalPatch/party-world-lookup/Ember.exe` 构建。
 - [差分构建入口](scripts/prepare_release_delta.py)使用本机核验过的原件备份和分阶段载荷，并可重建供对照的目标文件。[候选构建脚本](scripts/assemble_release_candidate.py)使用差分、[配置](Dispatch/Preparation/release-config.json)、字体许可和[安装器](scripts/player_delta_installer.ps1)准备玩家文件树。工程的完全重建还需本机生成汉化字体和图像载荷。
