@@ -110,6 +110,7 @@ def build(project, output, replay):
         ('steam-quest-journal-before-wrap', 'quest-journal-wrap'),
         ('steam-display-fixes-original', 'ember-display-fixes'),
         ('steam-before-cjk-auto-wrap', 'cjk-auto-wrap'),
+        ('steam-before-party-dialog-lookup', 'party-dialog-lookup'),
     ):
         folder = project / 'LocalBackup' / backup
         manifest = json.loads((folder / 'manifest.json').read_text('utf-8'))

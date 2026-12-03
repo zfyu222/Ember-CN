@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import sys
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -10,7 +11,27 @@ from zipfile import ZIP_DEFLATED, ZipFile
 TITLE = '[子非鱼Ai汉化]《余烬》/《Ember》'
 
 
-def describe(config):
+def archive_name(version):
+    if not re.fullmatch(r'[1-9]\d*\.\d+', version):
+        raise ValueError('Invalid release version')
+    return f'Ember_子非鱼汉化{version}.zip'
+
+
+def changelog(config, previous):
+    version = config['version']
+    if version == '1.0' and previous is None:
+        return 'v1.0：首次发布'
+    if previous is None or not config.get('changes'):
+        raise ValueError('An upgrade requires the previous ZIP and release changes')
+    with ZipFile(previous) as archive:
+        guide = archive.read('补丁说明.txt').decode('utf-8-sig')
+    _, heading, history = guide.replace('\r\n', '\n').rpartition('\n更新日志\n')
+    if not heading or not history.strip() or f'v{version}：' in history:
+        raise ValueError('Previous release changelog is missing or already contains this version')
+    return f"{history.rstrip()}\nv{version}：{config['changes']}"
+
+
+def describe(config, previous):
     return '\n\n'.join((
         TITLE,
         'Steam商店: https://store.steampowered.com/app/339580/Ember/',
@@ -25,7 +46,7 @@ def describe(config):
         '适用版本\nSteam Windows 版 1.046（Build 2430629）。',
         '汉化内容\n简体中文界面、对白、任务、物品、书籍及部分场景和界面贴图。',
         '说明\n本补丁使用 AI 辅助翻译，请适当降低预期。',
-        '更新日志\nv1.0：首次发布',
+        '更新日志\n' + changelog(config, previous),
     )) + '\n'
 
 
@@ -35,9 +56,12 @@ def file_record(path, relative):
                 'sha256':hashlib.file_digest(stream,'sha256').hexdigest()}
 
 
-def assemble(prep, output, installer):
+def assemble(prep, output, installer, previous):
     delta = json.loads((prep/'Delta/delta.json').read_text('utf-8'))
     config = json.loads((prep/'release-config.json').read_text('utf-8'))
+    version = config['version']
+    name = archive_name(version)
+    guide = describe(config, previous)
     payload = output/'汉化文件'
     payload.mkdir(parents=True)
     for name in ('delta.json','payload.bin'):
@@ -51,9 +75,10 @@ def assemble(prep, output, installer):
                 + action + '\nset "patch_status=%errorlevel%"\npause\nexit /b %patch_status%\n')
         (output/f'{label}汉化.cmd').write_text(body,'utf-8',newline='\r\n')
     shutil.copytree(prep/'Licenses',output/'字体许可')
-    (output/'补丁说明.txt').write_text(describe(config),'utf-8-sig')
+    (output/'补丁说明.txt').write_text(guide,'utf-8-sig')
     manifest = {
-        'archive': 'Ember_子非鱼汉化1.0.zip',
+        'archive': name,
+        'version': version,
         'install_mode':'ember-delta',
         'targets':[dict(path=r['path'],sha256=r['sha256'],size=r['size'],
                         archive_path='汉化文件/payload.bin') for r in delta['files']],
@@ -95,7 +120,10 @@ def release_zip(project, staged):
     expected = ''.join(f"{r['sha256']}  {r['path']}\n" for r in checks)
     if (staged/'SHA256SUMS.txt').read_text('utf-8') != expected:
         raise ValueError('SHA256SUMS.txt 与清单不一致。')
-    output = project/'Dispatch'/'Ember_子非鱼汉化1.0.zip'
+    name = archive_name(manifest.get('version', '1.0'))
+    if manifest['archive'] != name:
+        raise ValueError('Unexpected release archive name')
+    output = project/'Dispatch'/name
     with ZipFile(output, 'x', ZIP_DEFLATED) as archive:
         for name in sorted(names):
             archive.write(staged/name, name)
@@ -109,11 +137,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--preparation',type=Path)
     parser.add_argument('--output',type=Path)
+    parser.add_argument('--previous',type=Path,help='Read the changelog from the previous published ZIP')
     parser.add_argument('--release-project',type=Path, help='仅在当前载荷通过发布检查后生成正式 ZIP')
     parser.add_argument('--staged',type=Path)
     args = parser.parse_args()
     if args.release_project:
-        if not args.staged or args.preparation or args.output:
+        if not args.staged or args.preparation or args.output or args.previous:
             parser.error('--release-project requires --staged')
         release_zip(args.release_project.resolve(),args.staged.resolve())
     else:
@@ -121,4 +150,4 @@ if __name__ == '__main__':
             parser.error('preparation requires --preparation and --output')
         if args.output.exists():
             raise FileExistsError(args.output)
-        assemble(args.preparation,args.output,Path(__file__).with_name('player_delta_installer.ps1'))
+        assemble(args.preparation,args.output,Path(__file__).with_name('player_delta_installer.ps1'),args.previous)

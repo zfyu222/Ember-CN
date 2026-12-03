@@ -32,3 +32,16 @@ legacy:
     mov [ebp - 0x86c], ebx
     .byte 0xe9
     .long 0x8fad8 - WRAP_RVA - (. - .text + 4)
+
+.global party_lookup_entry
+party_lookup_entry:
+    call party_image_base
+party_image_base:
+    pop edx
+    sub edx, WRAP_RVA + (party_image_base - .text)
+    push edx
+    push dword ptr [esp + 12]     /* Original selector */
+    push dword ptr [esp + 12]     /* Original display name */
+    call _match_party_member
+    add esp, 12
+    ret
