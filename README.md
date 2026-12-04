@@ -5,7 +5,7 @@
 - 中文名：余烬（暂译）
 - 开发商：N-Fusion Interactive
 - 发行平台：Steam（Windows），2016-09-09 发售，App ID 339580，本机 Build ID 2430629
-- 引擎：原生 Windows 程序，使用 OGRE 渲染库，具体版本待确认。
+- 引擎：原生 Windows 程序，使用 OGRE 1.9.0 渲染库。
 - 原语言：英语（界面、音频、字幕）
 - 发行商：505 Games
 
@@ -74,7 +74,7 @@
 
 - 物品 XML 含直接填写的名称，也可通过字符串表 ID 取名。空白截图中的五个物品使用内嵌名称，「墓穴钥匙」使用字符串表 ID。REA/Ghidra 12.1.4 确认游戏的通用字符串处理函数 `0x48A360` 会把内嵌值走到旧转换函数 `0x48A2A0`，后者将每个 UTF-8 字节视为一个字符。「全部拿取 [G]」在 `0x482320` 拼好后也经此转换。
 - [构建入口](scripts/fix_utf8_wrap.py)在原菜单测宽修复之上增加[UTF-8 转换](scripts/utf8_text_fallback.s)。严格验证后交给 OGRE 的 UTF-8 构造函数，同时保留 ASCII、旧编码和制表符行为。独立 x86 进程调用原版及修复后的函数与游戏自带的 OgreMain.dll，通过 622 个转换用例，包含截图物品的实际名称、全部拿取提示、鼠标版书籍、混合文本与无效序列。菜单测宽的 4,572 个回归用例仍通过。
-- [书籍补充入口](scripts/mouse_books.py)覆盖 `world/books/mouse_input/` 的七本教程。标题、作者和两页已适合鼠标操作的正文复用原有译文。其余五页原文经独立 API 翻译、润色和审校，按[资源映射](ember_mouse_books_text.mapping.json)导出[正式译文](ember_mouse_books_text_translated.csv)。验收包含点击、悬停及拖动语义、段落、书页行数、字体。使用原版或备份作为 `--game`（鼠标书）与 `--base`（基础书）输入。
+- [书籍补充入口](scripts/mouse_books.py)覆盖 `world/books/mouse_input/` 的七本教程。标题、作者和两页已适合鼠标操作的正文复用原有译文。其余五页鼠标操作原文经独立 API 翻译、润色和审校，按[资源映射](ember_mouse_books_text.mapping.json)导出[正式译文](ember_mouse_books_text_translated.csv)。验收包含点击、悬停及拖动语义、段落、书页行数、字体。使用原版或备份作为 `--game`（鼠标书）与 `--base`（基础书）输入。
 - 新 EXE 与七本书已装到本机。安装、重复安装与逐文件回退在隔离副本验证，游戏内视觉检查待复测。完整恢复原版时，按顺序通过 `scripts/install_local.py --restore --backup` 使用 `LocalBackup/` 下的 `steam-before-cjk-auto-wrap`、`steam-display-fixes-original`、`steam-quest-journal-before-wrap`、`steam-utf8-wrap-original`、`steam-build2430629-original`。
 
 ## 图片文字提取
@@ -108,6 +108,26 @@
 - 隔离 x86 进程回放了附近角色匹配及三个归位分支，覆盖英文名、中文名、译名变化、大小写差异和拒绝错误角色。v1.1 的 140 处脚本选择器及既有 UTF-8、中文换行回归验证继续通过。修复已装到本机，具体场景待实机复测。
 - 本轮安装前备份位于 `LocalBackup/steam-before-party-world-lookup/`。完整还原原版时先回退本轮，再按前文顺序恢复其他层。已公开的 v1.1 不含本轮修复。
 
+### 书页正文排版
+
+- 《守墓人日记》的中文行越过书脊和右侧纸边。REA/Ghidra 确认 `BookState` 的页面绘制函数 `0x455AB0` 按 BCK 中的换行渲染正文，`page_width` 用于定位居中的标题或页码。
+- [文本回填脚本](scripts/repack_text.py)按书本版式和字体限制行宽和行数。双页书过长时沿用引擎的翻页机制并同步更新页数。单页便笺和固定教程仍使用原版布局，鼠标版教程也走同一套排版。
+- 校验了 126 本书的 810 页，23 本书增加了页面。书页次序、非空白正文字符和除页数外的书本元数据与原汉化一致。隔离安装、重复安装、还原和 584 个增量目标重建通过。已同步 125 个更新文件至本机，游戏内显示待复测。
+- 单独回退本轮使用 `scripts/install_local.py --restore --backup LocalBackup/steam-before-book-page-layout`。完整还原原版时先回退本轮，再按前文顺序恢复其他层。
+
+### 书页字体贴图分配失败
+
+- 03 号存档载入后打开《守墓人日记》，`scripting.log` 记录 `ReadBook`，`Ogre.log` 紧接着记录 `gunny-rewritten-32` 申请 8192×4096 贴图时收到 D3D9 内存分配错误。
+- [字体脚本](scripts/repack_fonts.py)的 `--limit-book-atlas <world/books>` 从实际回填的书本提取专用字体字形，包括翻页标记所用 ASCII。17 本使用该字体的书共需 1,123 个字形，原定义声明了 3,201 个。验证了字形覆盖及字体 ZIP 完整性，ZIP 内只有该字体的字形范围发生改动。已通过隔离安装和回退并同步本机，实际开书待复测。
+- 如需完整还原原版，先按 `scripts/install_local.py --restore --backup LocalBackup/steam-before-book-atlas-memory` 恢复字体层，再恢复书页排版和更早各层。
+
+### 全套字体图集预生成
+
+- Ember 的 OGRE 1.9 在使用字体时生成运行时贴图。主菜单的 `trajan-black-shadow-56` 基础贴图为 64 MiB，读档时的 `emberpro-36` 为 128 MiB。使用 [图集构建脚本](scripts/pack_font_atlases.py)和随游戏分发的 32 位 FreeType 光栅器，预生成九套 4096×4096 DXT5 图集，每张 16 MiB。
+- 使用原字号、DPI、字形基线和前进宽度，保留全部 26,731 个字体与字符对应条目。OGRE 的 `image` 字体从 ZIP 直接加载图集。DXT5 会量化抗锯齿透明度，校验确认压缩未抹掉原本可见的字形。
+- 本机 32 位隐藏 Direct3D 9 设备一次创建并上传九张实际贴图，归档字形覆盖、隔离安装、回退和 584 个增量目标重建通过。已同步 `media/fonts.zip`，游戏内整体视觉与长时间运行待验证。
+- 重建时用 `scripts/pack_font_atlases.py --game Game --source LocalBackup/steam-before-font-atlas-prepacked/originals/media/fonts.zip --output <新归档路径>`。需要 Python、Pillow 和原版 OGRE DLL。单独回退时先使用 `scripts/install_local.py --restore --backup LocalBackup/steam-before-font-atlas-prepacked`。
+
 ## 版本记录
 - 2026-11-27 - 初始化汉化项目工作区（start-translate skill）
 - 2026-11-27 - 安装包含常规文本、中文字体及 5 张中文贴图的 Steam 本机测试版。
@@ -120,6 +140,9 @@
 - 2026-12-03 - 发布 v1.1。
 - 2026-12-03 - 同步离队后的对白和归位修复。
 - 2026-12-03 - 发布 v1.2。
+- 2026-12-04 - 同步书页换行与分页修复。
+- 2026-12-04 - 同步书页字体贴图内存修复。
+- 2026-12-04 - 同步全套预生成字体图集。
 
 ## 对外发布
 
@@ -135,6 +158,8 @@ v1.1 使用同一 Steam 版本和安装入口，修复队友对白触发。已�
 
 v1.2 使用同一 Steam 版本和安装入口，修复离队角色的对白触发与归位。已从公开的 v1.1 ZIP 验证覆盖升级，并验证全新安装、重复安装、卸载和损坏载荷拒绝。公开工程版本为 `b8d3288`，发布包 SHA-256 为 `f484cf30c53b9baa8c2c951bf5e7084c60ba11243337bee388de6746cf0a9dfb`。[GitHub v1.2 发布页](https://github.com/zfyu222/Ember-CN/releases/tag/v1.2)
 
+v1.3 适用于 Steam Windows 1.046（Build 2430629），修复书页文字跨栏重叠，并将九套中文字体改成预生成图集。安装载荷为 584 个差分目标。[GitHub v1.3 发布页](https://github.com/zfyu222/Ember-CN/releases/tag/v1.3)
+
 ### 开发入口
 
 - 项目放在 [StaticHanHua](https://github.com/zfyu222/StaticHanHua) 的 `Projects/ember/` 下，`Game/` 指向自己的原版安装。使用 Python 3.12。共享框架提供资源映射辅助模块和贴图流程。[提取脚本](scripts/extract.py)从本机生成源文 CSV。已存在映射的检出目录可以先运行 `python scripts/extract.py --output LocalPatch/source/ember_text.csv`，核对生成映射后，把生成的源文 CSV 放在项目根目录。
@@ -142,5 +167,6 @@ v1.2 使用同一 Steam 版本和安装入口，修复离队角色的对白触�
 - [鼠标版教程译文](ember_mouse_books_text_translated.csv)对应[鼠标版教程映射](ember_mouse_books_text.mapping.json)。运行 `python scripts/mouse_books.py prepare` 提取鼠标版原文，然后用 `python scripts/mouse_books.py build --base Game --source TranslateFiles/mouse-books/ember_mouse_books_text.csv --output LocalPatch/mouse-books` 回填。
 - [图片译文](ember_images_text_translated.csv)、[图片区域映射](ember_images_text.mapping.json)和[合入清单](ImageText/verified_manifest.json)记录贴图翻译及校验。图片分行用[排版脚本](scripts/draw_images.py)，生成贴图需共用静态验收流程。原图和派生成图需在本机准备，归档由[归档回填脚本](scripts/repack_images.py)写入，依赖 Pillow。
 - [字体脚本](scripts/repack_fonts.py)依赖 fontTools 与 Noto Sans SC、Noto Serif SC 可变字体。将上游字体文件放在共用仓库的 `Tools/Fonts/NotoSC/`，使用 `NotoSansSC-variable.ttf`、`NotoSerifSC-variable.ttf` 文件名。 [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc)
+- 完成中文 TrueType 归档和书页用字筛选后，运行 `python scripts/pack_font_atlases.py --game Game --source <中文 TrueType fonts.zip> --output LocalPatch/font-atlas-prepacked/media/fonts.zip`。该步骤依赖 Pillow 和原版 OGRE DLL，不打包游戏 DLL。
 - [原生兼容修复](scripts/fix_utf8_wrap.py)读取原版 `Ember.exe`，依赖 pefile、支持 `-m32` 的 GCC 和 GNU as、nm、objdump、objcopy。运行 `python scripts/fix_utf8_wrap.py Game/Ember.exe LocalPatch/party-world-lookup/Ember.exe` 构建。
 - [差分构建入口](scripts/prepare_release_delta.py)使用本机核验过的原件备份和分阶段载荷，并可重建供对照的目标文件。[候选构建脚本](scripts/assemble_release_candidate.py)使用差分、[配置](Dispatch/Preparation/release-config.json)、字体许可和[安装器](scripts/player_delta_installer.ps1)准备玩家文件树。工程的完全重建还需本机生成汉化字体和图像载荷。

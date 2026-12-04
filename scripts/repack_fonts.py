@@ -3,6 +3,7 @@ import re
 from io import BytesIO
 from itertools import groupby
 from pathlib import Path
+from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from fontTools import subset
@@ -24,6 +25,25 @@ FONTS = {
     'timber-28.fontdef': ('Serif', 500),
     'trajan-black-shadow-56.fontdef': ('Serif', 700),
 }
+BOOK_FONT = 'gunny-rewritten-32.fontdef'
+
+
+def required_points(text):
+    return set(range(33, 127)) | {ord(c) for c in text if c.isprintable() and not c.isspace()}
+
+
+def book_font_points(books):
+    text = []
+    for path in sorted(books.rglob('*.bck')):
+        book = ET.parse(path)
+        info = book.find('Info')
+        if info.get('font') == '1':
+            text.extend((info.get('title'), info.get('author')))
+            text.extend(page.get('text') for page in book.findall('Pages/Page'))
+    points = required_points(''.join(text))
+    if len(points) <= 94:
+        raise ValueError('Expected translated Gunny book pages')
+    return points
 
 
 def point_ranges(points):
@@ -71,7 +91,7 @@ def fontdef(data, source, points, name):
 
 def build(archive, output, translation_files):
     text = ''.join(value for path in translation_files for value in column(path))
-    points = set(range(33, 127)) | {ord(c) for c in text if c.isprintable() and not c.isspace()}
+    points = required_points(text)
     if len(points) <= 94:
         raise ValueError('No translated glyphs found')
     if output.exists():
@@ -98,10 +118,47 @@ def build(archive, output, translation_files):
     return len(points)
 
 
+def limit_book_atlas(archive, output, books):
+    """Narrow Gunny's atlas without changing its glyph shapes or line height."""
+    points = book_font_points(books)
+    with ZipFile(archive) as source:
+        definition = source.read(BOOK_FONT).decode('ascii')
+        font_file = re.search(r'^\s*source\s+(EmberCN-\S+)', definition, re.M)
+        if not font_file:
+            raise ValueError('Expected the Chinese Gunny font archive')
+        with TTFont(BytesIO(source.read(font_file[1]))) as font:
+            missing = points.difference(font.getBestCmap())
+            if missing:
+                raise ValueError('Missing book glyphs: ' + ''.join(map(chr, sorted(missing))))
+        definition, count = re.subn(r'(?m)^[ \t]*code_points\b[^\r\n]*\r?\n', '', definition)
+        if not count:
+            raise ValueError('Missing Gunny code points')
+        definition, count = re.subn(r'(?m)^([ \t]*})', lambda m: point_ranges(points) + m[1], definition)
+        if count != 1:
+            raise ValueError('Malformed Gunny font definition')
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with ZipFile(output, 'x', compression=ZIP_DEFLATED) as target:
+            for member in source.infolist():
+                data = definition.encode('ascii') if member.filename == BOOK_FONT else source.read(member)
+                target.writestr(member, data)
+    with ZipFile(output) as written:
+        if written.testzip() is not None:
+            raise ValueError('Failed font ZIP integrity check')
+    return len(points)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Build an Ember OGRE font archive for translated text')
     parser.add_argument('--game', type=Path, default=PROJECT / 'Game')
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('translation', type=Path, nargs='+')
+    parser.add_argument('--limit-book-atlas', metavar='BOOKS', type=Path,
+                        help='Limit Gunny in an existing Chinese fonts.zip using deployed or staged world/books')
+    parser.add_argument('translation', type=Path, nargs='*')
     args = parser.parse_args()
-    print(f'Packed {build(args.game / "media/fonts.zip", args.output, args.translation)} glyphs')
+    if bool(args.limit_book_atlas) == bool(args.translation):
+        parser.error('Provide either translation files or --limit-book-atlas BOOKS')
+    archive = args.game / 'media/fonts.zip'
+    if args.limit_book_atlas:
+        print(f'Packed {limit_book_atlas(archive, args.output, args.limit_book_atlas)} Gunny glyphs')
+    else:
+        print(f'Packed {build(archive, args.output, args.translation)} glyphs')

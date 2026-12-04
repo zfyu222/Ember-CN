@@ -12,34 +12,75 @@ from workflow_resource_occurrences import ResourceResolver
 
 QUEST_BODY_FIELDS = {'Quest_Text', 'Completed_Text'}
 QUEST_LINE_UNITS = 36
+# BookState paints preformatted lines without clipping at the spine or footer.
+# Widths are in quarter ideographs, with margins for each parchment and font.
+BOOK_LAYOUTS = {
+    (0, 0, 375): (68, 17),  # Timber, two facing pages with footers
+    (0, 1, 350): (48, 13),  # Gunny, two facing pages with footers
+    (1, 1, 600): (72, 13),  # Gunny, loose note
+    (2, 0, 375): (68, 18),  # Timber, fixed tutorial spread
+}
+BOOK_OPENING = '（《〈「『【〔［｛“‘('
+BOOK_CLOSING = '，。！？；：、）》〉」』】〕］｝”’…,.!?;:)'
 
 
 def escape_xml(text):
     return escape(text, {'"': '&quot;', "'": '&apos;', '\r': '&#xD;', '\n': '&#xA;', '\t': '&#x9;'})
 
 
-def wrap_book_page(text, width):
-    columns = {350: 37, 375: 38, 600: 57}[width]
-    max_units = columns
-    opening = '（《〈「『【〔［｛'
-    closing = '，。！？；：、）》〉」』】〕］｝…,.!?;:'
-    paragraphs = []
-    for paragraph in text.split('\r\n'):
-        tokens = re.findall(r'[A-Za-z0-9]+(?:[\x27’-][A-Za-z0-9]+)*|.', paragraph)
-        lines, line, units = [], [], 0
-        for token in tokens:
-            weight = sum(2 if east_asian_width(c) in ('W', 'F') else 1 for c in token)
-            if line and units + weight > max_units and token not in closing:
-                carry = line.pop() if line[-1] in opening else ''
-                lines.append(''.join(line).rstrip())
-                line = [carry] if carry else []
-                units = 2 if carry else 0
-            if token.strip() or line:
-                line.append(token)
-                units += weight
-        lines.append(''.join(line).rstrip())
-        paragraphs.append('\n'.join(lines))
-    return '\r\n'.join(paragraphs)
+def book_glyph_units(char):
+    if char in " ilI.,:;!'|":
+        return 2
+    if char.isascii() and char not in 'MW@%':
+        return 3
+    return 4
+
+
+def wrap_book_line(line, limit):
+    """Wrap one authored line, keeping Chinese punctuation with its text."""
+    start = units = 0
+    for end, char in enumerate(line):
+        weight = book_glyph_units(char)
+        if units + weight > limit:
+            cut = end
+            while cut > max(start + 1, end - 5) and (
+                line[cut] in BOOK_CLOSING or line[cut - 1] in BOOK_OPENING
+                or (line[cut - 1:cut + 1].isascii() and line[cut - 1:cut + 1].isalnum())
+            ):
+                cut -= 1
+            yield line[start:cut]
+            start = cut
+            units = sum(map(book_glyph_units, line[cut:end]))
+        units += weight
+    yield line[start:]
+
+
+def layout_book_page(text, layout):
+    limit, max_lines = BOOK_LAYOUTS[layout]
+    # Keep authored paragraph breaks as CRLF and inserted wrap breaks as LF.
+    # Trailing blank lines do not contain visible text.
+    lines = []
+    for paragraph in text.rstrip('\r\n').splitlines():
+        wrapped = list(wrap_book_line(paragraph, limit))
+        lines.extend([(line, '\n') for line in wrapped[:-1]])
+        lines.append((wrapped[-1], '\r\n'))
+    if not lines:
+        return [text]
+    if len(lines) > max_lines and layout[0] != 0:
+        raise ValueError(f'Ember fixed book layout {layout} exceeds {max_lines} visible lines')
+    pages = []
+    while lines:
+        end = min(len(lines), max_lines)
+        if end < len(lines):
+            end = min(end, len(lines) - 4)
+            # Prefer a nearby paragraph boundary while keeping the page full.
+            for candidate in range(end - 1, max(0, end - 4), -1):
+                if not lines[candidate][0].strip():
+                    end = candidate + 1
+                    break
+        page, lines = lines[:end], lines[end:]
+        pages.append((''.join(line + eol for line, eol in page)).rstrip('\r\n'))
+    return pages
 
 
 def wrap_quest_body(text):
@@ -123,15 +164,21 @@ def write_xml(game, output, relative, fields):
     parser = expat.ParserCreate()
     index = 0
     changes = []
-    book_width = None
+    book_layout = None
+    book_page_count = None
+    extra_pages = 0
     attrs = re.compile(rb'''([a-zA-Z_:][\w.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')''')
 
     def start_element(tag, values):
-        nonlocal index, book_width
+        nonlocal index, book_layout, book_page_count, extra_pages
         index += 1
-        if tag == 'Info' and relative.startswith('world/books/'):
-            book_width = int(values['page_width'])
         base = parser.CurrentByteIndex
+        if tag == 'Info' and relative.startswith('world/books/'):
+            book_layout = tuple(int(values[key]) for key in ('format', 'font', 'page_width'))
+            match = re.search(rb'\bpages\s*=\s*"(\d+)"', content[base:content.index(b'>', base)])
+            if not match:
+                raise ValueError(f'Missing Ember page count: {relative}')
+            book_page_count = (base + match.start(1), base + match.end(1), int(match[1]))
         selection = fields.pop(index, None)
         if not selection:
             return
@@ -149,8 +196,24 @@ def write_xml(game, output, relative, fields):
                 if field in selection:
                     a, b = item.span(2 if item[2] is not None else 3)
                     translated = selection.pop(field)
-                    if book_width is not None and tag == 'Page' and field == 'text':
-                        translated = wrap_book_page(translated, book_width)
+                    if book_layout is not None and tag == 'Page' and field == 'text':
+                        try:
+                            translated, *overflow = layout_book_page(translated, book_layout)
+                        except ValueError as exc:
+                            raise ValueError(f'{relative}: {exc}') from exc
+                        if overflow:
+                            if set(values) != {'text'} or not match[0].endswith(b'/>'):
+                                raise ValueError(f'Cannot split Ember page at {relative}:{index}')
+                            end = base + match.end()
+                            line_start = content.rfind(b'\n', 0, base) + 1
+                            padding = content[line_start:base]
+                            separator = (b'\r\n' if content[line_start - 2:line_start] == b'\r\n' else b'\n')
+                            pages = b''.join(
+                                separator + padding + f'<Page text="{escape_xml(page)}" />'.encode('utf-8')
+                                for page in overflow
+                            )
+                            changes.append((end, end, pages))
+                            extra_pages += len(overflow)
                     elif relative == 'world/quests.xml' and tag == 'quest' and field in QUEST_BODY_FIELDS:
                         translated = wrap_quest_body(translated)
                     changes.append((base + a, base + b, escape_xml(translated).encode('utf-8')))
@@ -161,6 +224,9 @@ def write_xml(game, output, relative, fields):
     parser.Parse(content, True)
     if fields:
         raise ValueError(f'Unmatched XML elements in {relative}')
+    if extra_pages:
+        start, end, original_count = book_page_count
+        changes.append((start, end, str(original_count + extra_pages).encode('ascii')))
     chunks = []
     position = 0
     for start, end, data in sorted(changes):
@@ -170,7 +236,9 @@ def write_xml(game, output, relative, fields):
         position = end
     chunks.append(content[position:])
     result = b''.join(chunks)
-    ET.fromstring(result)
+    root = ET.fromstring(result)
+    if book_page_count and int(root.find('Info').get('pages')) != len(root.findall('Pages/Page')):
+        raise ValueError(f'Ember page count mismatch: {relative}')
     target = output / relative
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(result)

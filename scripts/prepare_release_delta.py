@@ -41,6 +41,12 @@ def zip_plan(before, after):
         old_lengths = local_lengths(orig)
         new_lengths = local_lengths(edited)
         old_entries = {entry.filename: entry for entry in orig.infolist()}
+        font_textures = {
+            f'EmberCN-{Path(name).stem}.dds'
+            for name in old_entries
+            if name.endswith('.fontdef') and name in edited.namelist()
+            and f'    source EmberCN-{Path(name).stem}.dds'.encode('ascii') in edited.read(name).splitlines()
+        } if before.name == 'fonts.zip' else set()
         position = 0
         index = bytearray()
         for entry in edited.infolist():
@@ -50,7 +56,8 @@ def zip_plan(before, after):
                 yield old.header_offset, length, None
                 template = old_central[entry.filename]
             else:
-                if entry.filename.lower().endswith(('.png', '.tga', '.dds')) and not old:
+                new_image = not old and entry.filename.lower().endswith(('.png', '.tga', '.dds'))
+                if new_image and entry.filename not in font_textures:
                     raise ValueError('Unexpected image resource addition')
                 length = new_lengths[entry.filename]
                 target.seek(entry.header_offset)
@@ -112,6 +119,9 @@ def build(project, output, replay):
         ('steam-before-cjk-auto-wrap', 'cjk-auto-wrap'),
         ('steam-before-party-dialog-lookup', 'party-dialog-lookup'),
         ('steam-before-party-world-lookup', 'party-world-lookup'),
+        ('steam-before-book-page-layout', 'book-page-layout'),
+        ('steam-before-book-atlas-memory', 'book-atlas-memory'),
+        ('steam-before-font-atlas-prepacked', 'font-atlas-prepacked'),
     ):
         folder = project / 'LocalBackup' / backup
         manifest = json.loads((folder / 'manifest.json').read_text('utf-8'))
